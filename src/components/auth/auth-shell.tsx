@@ -1,68 +1,81 @@
-import { CalendarCheck, ShieldCheck, Zap } from "lucide-react";
+import { ArrowLeft, CalendarCheck, ShieldCheck, Zap } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Eyebrow } from "@/components/shared/eyebrow";
 import { Logo } from "@/components/shared/logo";
 
 const HIGHLIGHTS = [
   {
     icon: CalendarCheck,
-    text: "Instant hourly slot discovery across Dhaka turfs.",
+    text: "Hourly slot discovery across approved Dhaka turfs.",
   },
   {
     icon: ShieldCheck,
-    text: "Database-enforced slot locks prevent double bookings.",
+    text: "PostgreSQL slotKey locks prevent concurrent double bookings.",
   },
   {
     icon: Zap,
-    text: "Owner approval and verified payments in one flow.",
+    text: "Owner approval + server-verified SSLCommerz checkout.",
   },
 ];
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-background lg:grid lg:grid-cols-2">
+    <div className="min-h-screen bg-cream lg:grid lg:grid-cols-[1.2fr_1fr]">
       {/* Mobile brand header */}
       <div className="border-b border-white/10 bg-surface-deep px-4 py-4 text-surface-deep-foreground lg:hidden">
         <div className="mx-auto flex max-w-md items-center justify-between gap-3">
           <Logo tone="inverse" />
-          <span className="text-xs text-surface-deep-foreground/75">
-            Smart Turf Booking
-          </span>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-surface-deep-foreground/80 hover:text-lime"
+          >
+            <ArrowLeft className="size-3.5" />
+            Back to site
+          </Link>
         </div>
       </div>
 
-      {/* Desktop split brand panel with restrained pitch-line geometry */}
-      <aside className="relative hidden overflow-hidden bg-gradient-to-b from-[#073B1D] to-surface-deep p-12 text-surface-deep-foreground lg:flex lg:flex-col lg:justify-between">
+      {/* Desktop ~55% dark-green brand panel */}
+      <aside className="relative hidden overflow-hidden bg-surface-deep p-12 text-surface-deep-foreground lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
         >
-          {/* Halfway line */}
+          <div className="diagonal-sweep-sage absolute inset-y-0 right-0 w-1/3 bg-white/[0.03]" />
           <div className="absolute inset-x-0 top-1/2 h-px bg-white/10" />
-          {/* Center pitch circle */}
           <div className="absolute top-1/2 left-1/2 size-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10" />
-          {/* Center spot */}
-          <div className="absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/30" />
+          <div className="absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/40" />
         </div>
 
-        <div className="relative z-10">
+        <div className="relative z-10 flex items-center justify-between gap-4">
           <Logo tone="inverse" />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-surface-deep-foreground/85 transition-colors hover:bg-white/10 hover:text-lime"
+          >
+            <ArrowLeft className="size-3.5" />
+            Back to site
+          </Link>
         </div>
 
         <div className="relative z-10 max-w-md space-y-6">
           <div className="space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-xs font-semibold text-lime">
-              <span className="size-1.5 rounded-full bg-lime" />
-              Find your turf. Book your hour. Play your game.
-            </span>
-            <h1 className="text-3xl font-bold tracking-tight">
-              Your match starts with a confirmed pitch.
+            <Eyebrow tone="inverse">Welcome to Pitchora</Eyebrow>
+            <h1 className="font-serif text-4xl leading-[1.06] font-semibold tracking-tight xl:text-5xl">
+              Good to see{" "}
+              <span className="block italic text-lime">you again.</span>
             </h1>
+            <p className="text-sm leading-relaxed text-surface-deep-foreground/75 sm:text-base">
+              Pick up where you left off, confirm your next hour on the pitch,
+              or manage incoming venue requests.
+            </p>
           </div>
 
-          <ul className="space-y-3.5 text-sm text-surface-deep-foreground/85">
+          <ul className="space-y-3 text-sm text-surface-deep-foreground/85">
             {HIGHLIGHTS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-3">
-                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-white/10 text-lime">
+                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-lime">
                   <Icon className="size-4" />
                 </span>
                 <span className="leading-relaxed">{text}</span>
@@ -71,13 +84,18 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </ul>
         </div>
 
-        <p className="relative z-10 text-xs text-surface-deep-foreground/60">
-          Pitchora — Smart Turf Booking Platform
-        </p>
+        <div className="relative z-10 max-w-md rounded-2xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur-md">
+          <p className="font-serif text-sm italic text-surface-deep-foreground">
+            “Less planning. More playing.”
+          </p>
+          <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.14em] text-lime">
+            The Pitchora way · Dhaka
+          </p>
+        </div>
       </aside>
 
-      {/* Form panel */}
-      <main className="flex items-center justify-center px-4 py-10 sm:px-8">
+      {/* Cream right panel */}
+      <main className="flex items-center justify-center bg-cream px-4 py-10 sm:px-8">
         <div className="w-full max-w-md">{children}</div>
       </main>
     </div>

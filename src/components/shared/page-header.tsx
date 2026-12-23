@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Eyebrow } from "@/components/shared/eyebrow";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
@@ -23,13 +24,9 @@ export function PageHeader({
         className,
       )}
     >
-      <div className="space-y-1">
-        {eyebrow ? (
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <div className="space-y-1.5">
+        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+        <h1 className="font-serif text-2xl font-semibold tracking-tight text-primary sm:text-3xl">
           {title}
         </h1>
         {description ? (

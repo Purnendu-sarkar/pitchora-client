@@ -21,9 +21,9 @@ interface StatusConfig {
 
 const TONE_CLASSES: Record<StatusTone, string> = {
   amber: "border-amber-200 bg-amber-50 text-amber-800",
-  green: "border-primary/25 bg-primary/10 text-primary",
+  green: "border-emerald-200 bg-emerald-50 text-emerald-800",
   blue: "border-sky-200 bg-sky-50 text-sky-800",
-  red: "border-destructive/25 bg-destructive/10 text-destructive",
+  red: "border-rose-200 bg-rose-50 text-rose-800",
   neutral: "border-border bg-muted text-muted-foreground",
 };
 
@@ -49,9 +49,9 @@ const STATUS_CONFIG: Record<AnyStatus, StatusConfig> = {
 
 export const STATUS_BAR_CLASSES: Record<StatusTone, string> = {
   amber: "bg-amber-500",
-  green: "bg-primary",
+  green: "bg-olive",
   blue: "bg-sky-500",
-  red: "bg-destructive",
+  red: "bg-rose-500",
   neutral: "bg-muted-foreground/60",
 };
 
@@ -77,7 +77,11 @@ export function StatusBadge({
   return (
     <Badge
       variant="outline"
-      className={cn(TONE_CLASSES[config.tone], "font-medium", className)}
+      className={cn(
+        TONE_CLASSES[config.tone],
+        "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+        className,
+      )}
     >
       {config.label}
     </Badge>

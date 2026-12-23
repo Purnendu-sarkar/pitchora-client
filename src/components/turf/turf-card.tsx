@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import { Clock, MapPin, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { TurfPlaceholder } from "@/components/turf/turf-placeholder";
 import { WishlistHeartButton } from "@/components/wishlist/wishlist-heart-button";
 import { Badge } from "@/components/ui/badge";
@@ -23,13 +23,15 @@ export function TurfCard({
   footerAction?: ReactNode;
 }) {
   const coverImage = turf.images[0];
+  const isPopular =
+    turf.avgRating !== null && turf.avgRating >= 4.5 && turf.reviewCount >= 1;
 
   return (
     <Link
       href={`/turfs/${turf.slug}`}
-      className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group block h-full rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <Card className="flex h-full flex-col gap-0 overflow-hidden border border-border py-0 shadow-none transition-colors group-hover:border-primary/50">
+      <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-[18px] border border-border bg-card py-0 shadow-[0_6px_24px_-14px_rgba(20,54,43,0.18)] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary/35 group-hover:shadow-[0_14px_30px_-14px_rgba(20,54,43,0.22)]">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
           {coverImage ? (
             <Image
@@ -37,77 +39,85 @@ export function TurfCard({
               alt={turf.name}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
             <TurfPlaceholder name={turf.name} sportType={turf.sportType} />
           )}
 
-          <Badge className="absolute top-3 left-3 bg-surface-deep/90 text-surface-deep-foreground border border-white/15">
-            {SPORT_TYPE_LABELS[turf.sportType]}
-          </Badge>
+          {/* Top-left sport / popular pill */}
+          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+            {isPopular ? (
+              <Badge className="rounded-full border-0 bg-lime px-2.5 py-0.5 text-[11px] font-semibold text-lime-foreground">
+                Popular
+              </Badge>
+            ) : (
+              <Badge className="rounded-full border-0 bg-lime px-2.5 py-0.5 text-[11px] font-semibold text-lime-foreground">
+                {SPORT_TYPE_LABELS[turf.sportType]}
+              </Badge>
+            )}
+          </div>
 
-          <WishlistHeartButton
-            turfId={turf.id}
-            turfName={turf.name}
-            variant="card"
-            className="absolute top-3 right-3 z-10"
-          />
+          {/* Top-right rating pill + optional player heart */}
+          <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card/95 px-2.5 py-0.5 text-xs font-semibold text-foreground backdrop-blur-xs">
+              <Star
+                className={
+                  turf.avgRating !== null
+                    ? "size-3 fill-amber-400 text-amber-500"
+                    : "size-3 text-muted-foreground"
+                }
+              />
+              {turf.avgRating !== null ? (
+                <span>
+                  {turf.avgRating.toFixed(1)}
+                  <span className="ml-0.5 font-normal text-muted-foreground">
+                    ({turf.reviewCount})
+                  </span>
+                </span>
+              ) : (
+                <span className="text-muted-foreground">New</span>
+              )}
+            </span>
+
+            <WishlistHeartButton
+              turfId={turf.id}
+              turfName={turf.name}
+              variant="card"
+            />
+          </div>
         </div>
 
-        <CardHeader className="space-y-1.5 px-4 pt-4 pb-2">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="line-clamp-1 text-base font-semibold text-foreground group-hover:text-primary">
-              {turf.name}
-            </h3>
-          </div>
+        <CardHeader className="space-y-1.5 px-5 pt-4 pb-2">
+          <h3 className="line-clamp-1 font-serif text-lg font-semibold tracking-tight text-foreground group-hover:text-primary">
+            {turf.name}
+          </h3>
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="size-3.5 shrink-0 text-primary" />
+            <MapPin className="size-3.5 shrink-0 text-olive" />
             <span className="truncate">
               {turf.area} · {turf.address}
             </span>
           </p>
         </CardHeader>
 
-        <CardContent className="flex-1 space-y-2 px-4 pb-3 text-xs text-muted-foreground">
+        <CardContent className="flex-1 px-5 pb-3 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <Star
-              className={
-                turf.avgRating !== null
-                  ? "size-3.5 fill-amber-400 text-amber-500"
-                  : "size-3.5 text-muted-foreground"
-              }
-            />
-            {turf.avgRating !== null ? (
-              <span className="font-medium text-foreground">
-                {turf.avgRating.toFixed(1)}{" "}
-                <span className="font-normal text-muted-foreground">
-                  ({turf.reviewCount}{" "}
-                  {turf.reviewCount === 1 ? "review" : "reviews"})
-                </span>
-              </span>
-            ) : (
-              <span>No reviews yet</span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <Clock className="size-3.5 shrink-0" />
+            <Clock className="size-3.5 shrink-0 text-muted-foreground" />
             <span>{formatHourRange(turf.openingHour, turf.closingHour)}</span>
           </div>
         </CardContent>
 
-        <CardFooter className="flex items-center justify-between border-t border-border bg-muted/40 px-4 py-3">
-          <div>
-            <span className="text-base font-bold text-foreground">
-              {formatTaka(turf.pricePerHour)}
-            </span>
-            <span className="text-xs text-muted-foreground">/hour</span>
-          </div>
+        <CardFooter className="flex items-center justify-between border-t border-border/80 bg-cream/70 px-5 py-3">
+          <span className="text-xs font-medium text-muted-foreground">
+            {SPORT_TYPE_LABELS[turf.sportType]} turf
+          </span>
           {footerAction ?? (
-            <span className="text-xs font-semibold text-primary group-hover:underline">
-              View details
-            </span>
+            <div className="text-right">
+              <span className="text-base font-bold text-primary">
+                {formatTaka(turf.pricePerHour)}
+              </span>
+              <span className="text-xs text-muted-foreground"> / hour</span>
+            </div>
           )}
         </CardFooter>
       </Card>
@@ -117,15 +127,15 @@ export function TurfCard({
 
 export function TurfCardSkeleton() {
   return (
-    <Card className="overflow-hidden border border-border py-0 shadow-none">
+    <Card className="overflow-hidden rounded-[18px] border border-border py-0 shadow-none">
       <Skeleton className="aspect-[16/10] w-full rounded-none" />
-      <div className="space-y-3 p-4">
+      <div className="space-y-3 p-5">
         <Skeleton className="h-5 w-2/3" />
         <Skeleton className="h-3.5 w-full" />
         <Skeleton className="h-3.5 w-1/2" />
         <div className="flex items-center justify-between border-t border-border pt-3">
+          <Skeleton className="h-4 w-20" />
           <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-4 w-16" />
         </div>
       </div>
     </Card>

@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import { PageHeader } from "@/components/shared/page-header";
 import { PaginationControls } from "@/components/shared/pagination-controls";
 import { TurfCard, TurfCardGridSkeleton } from "@/components/turf/turf-card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTurfs } from "@/hooks/use-turfs";
+import { cn } from "@/lib/utils";
 import {
   DHAKA_AREAS,
   SPORT_TYPE_LABELS,
@@ -76,8 +76,6 @@ export function TurfsCatalog() {
   const urlMinStr = urlMinPrice !== undefined ? String(urlMinPrice) : "";
   const urlMaxStr = urlMaxPrice !== undefined ? String(urlMaxPrice) : "";
 
-  // Draft values tied to the URL baseline they started from; external URL changes
-  // automatically supersede stale drafts without calling setState inside an effect.
   const [searchDraft, setSearchDraft] = useState<{
     base: string;
     value: string;
@@ -195,14 +193,47 @@ export function TurfsCatalog() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        eyebrow="Turf Directory"
-        title="Browse approved turfs"
-        description="Search and filter verified pitches across Dhaka by area, sport, price, and sort order."
-      />
+      {/* Overlapping Filter Card + Quick Sport Pills */}
+      <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-[0_12px_36px_-18px_rgba(20,54,43,0.2)]">
+        {/* Sport quick-filter pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => updateUrlParams({ sportType: undefined }, true)}
+            className={cn(
+              "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+              !urlSport
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-background text-foreground hover:bg-secondary",
+            )}
+          >
+            All sports
+          </button>
+          {(Object.keys(SPORT_TYPE_LABELS) as SportType[]).map((sport) => {
+            const active = urlSport === sport;
+            return (
+              <button
+                key={sport}
+                type="button"
+                onClick={() =>
+                  updateUrlParams(
+                    { sportType: active ? undefined : sport },
+                    true,
+                  )
+                }
+                className={cn(
+                  "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-foreground hover:bg-secondary",
+                )}
+              >
+                {SPORT_TYPE_LABELS[sport]}
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Filter bar */}
-      <div className="rounded-xl border border-border bg-card p-4 space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="relative sm:col-span-2">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -214,7 +245,7 @@ export function TurfsCatalog() {
               }
               placeholder="Search name, area, address..."
               aria-label="Search turfs"
-              className="h-9 bg-background pl-9"
+              className="h-9 rounded-xl bg-background pl-9"
             />
           </div>
 
@@ -227,7 +258,10 @@ export function TurfsCatalog() {
               );
             }}
           >
-            <SelectTrigger aria-label="Filter by area" className="h-9 w-full bg-background">
+            <SelectTrigger
+              aria-label="Filter by area"
+              className="h-9 w-full rounded-xl bg-background"
+            >
               <SelectValue>
                 {(value: string | null) =>
                   !value || value === ALL_VALUE ? "All areas" : value
@@ -255,7 +289,10 @@ export function TurfsCatalog() {
               );
             }}
           >
-            <SelectTrigger aria-label="Filter by sport" className="h-9 w-full bg-background">
+            <SelectTrigger
+              aria-label="Filter by sport"
+              className="h-9 w-full rounded-xl bg-background"
+            >
               <SelectValue>
                 {(value: string | null) =>
                   !value || value === ALL_VALUE
@@ -284,7 +321,7 @@ export function TurfsCatalog() {
               }
               placeholder="Min ৳"
               aria-label="Minimum price per hour"
-              className="h-9 bg-background"
+              className="h-9 rounded-xl bg-background"
             />
             <Input
               type="number"
@@ -295,7 +332,7 @@ export function TurfsCatalog() {
               }
               placeholder="Max ৳"
               aria-label="Maximum price per hour"
-              className="h-9 bg-background"
+              className="h-9 rounded-xl bg-background"
             />
           </div>
 
@@ -308,7 +345,10 @@ export function TurfsCatalog() {
               );
             }}
           >
-            <SelectTrigger aria-label="Sort turfs" className="h-9 w-full bg-background">
+            <SelectTrigger
+              aria-label="Sort turfs"
+              className="h-9 w-full rounded-xl bg-background"
+            >
               <SelectValue>
                 {(value: TurfSort | null) =>
                   value ? TURF_SORT_LABELS[value] : TURF_SORT_LABELS.newest
@@ -326,11 +366,11 @@ export function TurfsCatalog() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-          <span>
+          <span className="font-medium">
             {isPending
-              ? "Searching turfs..."
+              ? "Searching venues..."
               : meta
-                ? `${meta.total} ${meta.total === 1 ? "turf" : "turfs"} found`
+                ? `${meta.total} ${meta.total === 1 ? "venue" : "venues"} found`
                 : ""}
             {isFetching && !isPending ? " · Updating..." : ""}
           </span>
@@ -386,7 +426,7 @@ export function TurfsCatalog() {
         />
       ) : (
         <div className="space-y-8">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {turfs.map((turf) => (
               <TurfCard key={turf.id} turf={turf} />
             ))}

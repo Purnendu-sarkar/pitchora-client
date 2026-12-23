@@ -22,16 +22,22 @@ import {
   type DataTableColumn,
 } from "@/components/shared/data-table";
 import { ErrorState } from "@/components/shared/error-state";
+import { Eyebrow } from "@/components/shared/eyebrow";
 import { LoadingState } from "@/components/shared/loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useAdminDashboard } from "@/hooks/use-dashboard";
 import { formatDate, formatSlotRange, formatTaka } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { roleLabel } from "@/types/auth";
 import type { Booking } from "@/types/booking";
+
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
 
 export function AdminOverview() {
   const { user, isLoading: authLoading } = useAuth();
@@ -46,7 +52,7 @@ export function AdminOverview() {
         cellClassName: "min-w-44 whitespace-normal",
         cell: (booking) => (
           <div>
-            <p className="font-medium text-foreground">{booking.turf.name}</p>
+            <p className="font-semibold text-foreground">{booking.turf.name}</p>
             <p className="text-xs text-muted-foreground">
               {formatDate(booking.bookingDate)} ·{" "}
               {formatSlotRange(booking.startHour, booking.endHour)}
@@ -72,7 +78,7 @@ export function AdminOverview() {
       {
         id: "amount",
         header: "Amount",
-        cellClassName: "font-semibold",
+        cellClassName: "font-semibold text-primary",
         cell: (booking) => formatTaka(booking.totalPrice),
       },
       {
@@ -95,38 +101,40 @@ export function AdminOverview() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Welcome, {user.name}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Platform metrics, moderation queues, and live SSLCommerz volume.
-          </p>
-        </div>
-        <Badge variant="outline" className="w-fit font-medium">
-          {roleLabel(user.role)}
-        </Badge>
+      <div className="space-y-1.5">
+        <Eyebrow>Admin Console</Eyebrow>
+        <h2 className="font-serif text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
+          {getTimeGreeting()}, {user.name.split(" ")[0]}.
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Platform metrics, moderation queues, and live SSLCommerz volume.
+        </p>
       </div>
 
       {stats && stats.pendingTurfs > 0 ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-700" />
             <div>
               <p className="text-sm font-semibold text-amber-950">
                 {stats.pendingTurfs} turf{" "}
-                {stats.pendingTurfs === 1 ? "submission is" : "submissions are"}{" "}
+                {stats.pendingTurfs === 1
+                  ? "submission is"
+                  : "submissions are"}{" "}
                 waiting for moderation
               </p>
               <p className="text-xs text-amber-900/80">
-                Review facility details before approving them for public booking.
+                Review facility details before approving them for public
+                booking.
               </p>
             </div>
           </div>
           <Link
             href="/dashboard/admin/turfs"
-            className={cn(buttonVariants({ size: "sm" }), "shrink-0 gap-1.5")}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "shrink-0 gap-1.5 rounded-xl bg-primary text-primary-foreground",
+            )}
           >
             Moderate turfs
             <ArrowRight className="size-3.5" />
@@ -156,28 +164,32 @@ export function AdminOverview() {
             ) : (
               <>
                 <StatCard
+                  tone="lime"
+                  label="Platform Revenue"
+                  value={formatTaka(stats.totalRevenue)}
+                  icon={Wallet}
+                  subtext={`${stats.successPayments} verified payments`}
+                />
+                <StatCard
+                  tone="blue"
                   label="Users"
                   value={stats.totalUsers}
                   icon={Users}
                   subtext={`${stats.totalPlayers} players · ${stats.totalOwners} owners · ${stats.blockedUsers} blocked`}
                 />
                 <StatCard
+                  tone="peach"
                   label="Turfs"
                   value={stats.totalTurfs}
                   icon={MapPin}
                   subtext={`${stats.pendingTurfs} pending approval`}
                 />
                 <StatCard
+                  tone="sage"
                   label="Bookings"
                   value={stats.totalBookings}
                   icon={CalendarCheck}
                   subtext="All platform bookings"
-                />
-                <StatCard
-                  label="Revenue"
-                  value={formatTaka(stats.totalRevenue)}
-                  icon={Wallet}
-                  subtext={`${stats.successPayments} verified payments`}
                 />
               </>
             )}
@@ -214,7 +226,7 @@ export function AdminOverview() {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-semibold text-foreground">
+                <h3 className="font-serif text-lg font-semibold text-primary">
                   Recent Bookings
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -225,7 +237,7 @@ export function AdminOverview() {
                 href="/dashboard/admin/bookings"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "gap-1",
+                  "gap-1 rounded-xl",
                 )}
               >
                 All bookings
@@ -247,7 +259,7 @@ export function AdminOverview() {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-semibold text-foreground">
+                <h3 className="font-serif text-lg font-semibold text-primary">
                   Recent Payments
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -258,7 +270,7 @@ export function AdminOverview() {
                 href="/dashboard/admin/payments"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "gap-1",
+                  "gap-1 rounded-xl",
                 )}
               >
                 All payments

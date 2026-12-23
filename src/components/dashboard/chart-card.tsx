@@ -6,7 +6,6 @@ import {
   AreaChart,
   Bar,
   BarChart,
-  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -56,8 +55,8 @@ function ChartTooltipContent({
     : Number(raw ?? 0);
 
   return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-md">
-      <p className="font-medium text-foreground">{String(label ?? "")}</p>
+    <div className="rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-md">
+      <p className="font-semibold text-foreground">{String(label ?? "")}</p>
       <p className="mt-0.5 text-muted-foreground">
         {seriesLabel}:{" "}
         <span className="font-semibold text-primary">
@@ -91,16 +90,18 @@ export function ChartCard<T extends object>({
   );
 
   return (
-    <Card className="border border-border shadow-none">
+    <Card className="rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)]">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle className="font-serif text-lg font-semibold text-primary">
+          {title}
+        </CardTitle>
         {description ? (
           <CardDescription>{description}</CardDescription>
         ) : null}
       </CardHeader>
       <CardContent>
         {isPending ? (
-          <Skeleton className="h-64 w-full rounded-lg" />
+          <Skeleton className="h-64 w-full rounded-xl" />
         ) : (
           <div className="h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -109,27 +110,22 @@ export function ChartCard<T extends object>({
                   data={chartData}
                   margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#e2e8f0"
-                  />
                   <XAxis
                     dataKey="x"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: "#64748b", fontSize: 12 }}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
-                    width={52}
-                    tick={{ fill: "#64748b", fontSize: 12 }}
+                    width={48}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                     tickFormatter={(v) => valueFormatter(Number(v))}
                   />
                   <Tooltip
-                    cursor={{ fill: "#f1f5f9" }}
+                    cursor={{ fill: "var(--secondary)" }}
                     content={(tooltipProps) => (
                       <ChartTooltipContent
                         active={tooltipProps.active}
@@ -142,9 +138,10 @@ export function ChartCard<T extends object>({
                   />
                   <Bar
                     dataKey="y"
-                    fill="#16a34a"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={40}
+                    fill="var(--olive)"
+                    activeBar={{ fill: "var(--primary)" }}
+                    radius={[10, 10, 0, 0]}
+                    maxBarSize={42}
                   />
                 </BarChart>
               ) : (
@@ -154,27 +151,30 @@ export function ChartCard<T extends object>({
                 >
                   <defs>
                     <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#16a34a" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#16a34a" stopOpacity={0.02} />
+                      <stop
+                        offset="5%"
+                        stopColor="var(--lime)"
+                        stopOpacity={0.6}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor="var(--lime)"
+                        stopOpacity={0.05}
+                      />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#e2e8f0"
-                  />
                   <XAxis
                     dataKey="x"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: "#64748b", fontSize: 12 }}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
                     width={60}
-                    tick={{ fill: "#64748b", fontSize: 12 }}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                     tickFormatter={(v) => valueFormatter(Number(v))}
                   />
                   <Tooltip
@@ -191,13 +191,13 @@ export function ChartCard<T extends object>({
                   <Area
                     type="monotone"
                     dataKey="y"
-                    stroke="#16a34a"
-                    strokeWidth={2.25}
+                    stroke="var(--olive)"
+                    strokeWidth={2.5}
                     fill={`url(#${gradientId})`}
                     activeDot={{
                       r: 5,
-                      fill: "#0f172a",
-                      stroke: "#ffffff",
+                      fill: "var(--primary)",
+                      stroke: "var(--lime)",
                       strokeWidth: 2,
                     }}
                   />

@@ -263,9 +263,11 @@ export default function OwnerBookingsPage() {
                       <>
                         <Button
                           type="button"
+                          variant="outline"
                           size="sm"
                           disabled={isMutating}
                           onClick={() => handleApprove(booking)}
+                          className="rounded-xl border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900"
                         >
                           <CheckCircle2 className="size-3.5" />
                           Approve
@@ -279,6 +281,7 @@ export default function OwnerBookingsPage() {
                             setRejectTarget(booking);
                             setRejectReason("");
                           }}
+                          className="rounded-xl border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 hover:text-rose-900"
                         >
                           <XCircle className="size-3.5" />
                           Reject

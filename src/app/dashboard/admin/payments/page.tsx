@@ -2,9 +2,9 @@
 
 import { CheckCircle2, Search, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
+import { StatCard } from "@/components/dashboard/stat-card";
 import { PaymentTable } from "@/components/payment/payment-table";
 import { PageHeader } from "@/components/shared/page-header";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAdminPayments } from "@/hooks/use-payments";
@@ -58,37 +58,18 @@ export default function AdminPaymentsPage() {
 
       {summary ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Card className="border border-border shadow-none">
-            <CardContent className="flex items-center gap-3.5 p-5">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Wallet className="size-5" />
-              </span>
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Verified Volume
-                </p>
-                <p className="text-2xl font-bold text-foreground">
-                  {formatTaka(summary.totalAmount)}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border border-border shadow-none">
-            <CardContent className="flex items-center gap-3.5 p-5">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <CheckCircle2 className="size-5" />
-              </span>
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Successful Transactions
-                </p>
-                <p className="text-2xl font-bold text-foreground">
-                  {summary.successCount}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <StatCard
+            label="Verified Volume"
+            value={formatTaka(summary.totalAmount)}
+            icon={Wallet}
+            tone="lime"
+          />
+          <StatCard
+            label="Successful Transactions"
+            value={summary.successCount}
+            icon={CheckCircle2}
+            tone="blue"
+          />
         </div>
       ) : null}
 

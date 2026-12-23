@@ -41,7 +41,7 @@ const STATUS_TABS: Array<{ value: StatusFilter; label: string }> = [
 
 function OwnerTurfsSkeleton() {
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-[0_6px_22px_-16px_rgba(20,54,43,0.14)]">
       {Array.from({ length: 4 }).map((_, index) => (
         <div key={index} className="flex items-center gap-4 py-2">
           <Skeleton className="h-12 w-16 rounded-md" />
@@ -172,7 +172,7 @@ export default function OwnerTurfsPage() {
       ) : (
         <div className="space-y-4">
           {/* Desktop table */}
-          <div className="hidden rounded-xl border border-border bg-card md:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)] md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -261,7 +261,10 @@ export default function OwnerTurfsPage() {
           {/* Mobile cards */}
           <div className="grid grid-cols-1 gap-3 md:hidden">
             {turfs.map((turf) => (
-              <Card key={turf.id} className="border border-border shadow-none">
+              <Card
+                key={turf.id}
+                className="rounded-2xl border border-border bg-card shadow-[0_6px_22px_-16px_rgba(20,54,43,0.14)]"
+              >
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-start gap-3">
                     <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-md border border-border bg-muted">

@@ -54,6 +54,10 @@ const ROLE_OPTIONS = [
 export function RegisterForm() {
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
+  const initialRoleParam = searchParams.get("role");
+  const defaultRole: "PLAYER" | "TURF_OWNER" =
+    initialRoleParam === "TURF_OWNER" ? "TURF_OWNER" : "PLAYER";
+
   const registerMutation = useRegister(nextPath);
 
   const {
@@ -68,7 +72,7 @@ export function RegisterForm() {
       name: "",
       email: "",
       password: "",
-      role: "PLAYER",
+      role: defaultRole,
     },
   });
 
@@ -96,9 +100,9 @@ export function RegisterForm() {
     : "/login";
 
   return (
-    <Card className="border border-border shadow-none">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold tracking-tight">
+    <Card className="rounded-2xl border border-border bg-card shadow-[0_14px_40px_-20px_rgba(20,54,43,0.18)]">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="font-serif text-3xl font-semibold tracking-tight text-primary">
           Create your account
         </CardTitle>
         <CardDescription>
@@ -110,7 +114,7 @@ export function RegisterForm() {
         {serverError ? (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+            className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <span>{serverError}</span>
@@ -141,10 +145,10 @@ export function RegisterForm() {
                       setValue("role", option.value, { shouldValidate: true })
                     }
                     className={cn(
-                      "flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "flex flex-col items-start gap-1.5 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       isSelected
-                        ? "border-primary bg-primary/5 ring-1 ring-primary"
-                        : "border-border bg-background hover:bg-muted/60",
+                        ? "border-primary bg-secondary/70 ring-1 ring-primary"
+                        : "border-border bg-background hover:bg-secondary/40",
                     )}
                   >
                     <div className="flex items-center gap-2">
@@ -204,7 +208,7 @@ export function RegisterForm() {
           <Button
             type="submit"
             size="lg"
-            className="h-10 w-full font-semibold"
+            className="h-11 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
             disabled={registerMutation.isPending}
           >
             {registerMutation.isPending ? (

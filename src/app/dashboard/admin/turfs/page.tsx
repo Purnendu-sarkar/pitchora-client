@@ -255,7 +255,7 @@ export default function AdminTurfsPage() {
       ) : (
         <div className="space-y-4">
           {/* Desktop table */}
-          <div className="hidden rounded-xl border border-border bg-card lg:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)] lg:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -302,9 +302,11 @@ export default function AdminTurfsPage() {
                         {turf.status !== "APPROVED" ? (
                           <Button
                             type="button"
+                            variant="outline"
                             size="xs"
                             disabled={moderateMutation.isPending}
                             onClick={() => handleApprove(turf)}
+                            className="rounded-xl border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900"
                           >
                             <CheckCircle2 className="size-3" />
                             Approve
@@ -317,6 +319,7 @@ export default function AdminTurfsPage() {
                             size="xs"
                             disabled={moderateMutation.isPending}
                             onClick={() => openRejectDialog(turf)}
+                            className="rounded-xl border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 hover:text-rose-900"
                           >
                             <XCircle className="size-3" />
                             Reject
@@ -329,6 +332,7 @@ export default function AdminTurfsPage() {
                             size="xs"
                             disabled={moderateMutation.isPending}
                             onClick={() => setSuspendTarget(turf)}
+                            className="rounded-xl"
                           >
                             <Ban className="size-3" />
                             Suspend
@@ -345,7 +349,10 @@ export default function AdminTurfsPage() {
           {/* Mobile/tablet cards */}
           <div className="grid grid-cols-1 gap-3 lg:hidden">
             {turfs.map((turf) => (
-              <Card key={turf.id} className="border border-border shadow-none">
+              <Card
+                key={turf.id}
+                className="rounded-2xl border border-border bg-card shadow-[0_6px_22px_-16px_rgba(20,54,43,0.14)]"
+              >
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-0.5">
@@ -369,14 +376,15 @@ export default function AdminTurfsPage() {
                     </p>
                   ) : null}
 
-                  <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+                  <div className="flex flex-wrap gap-2 border-t border-border/70 pt-3">
                     {turf.status !== "APPROVED" ? (
                       <Button
                         type="button"
+                        variant="outline"
                         size="sm"
                         disabled={moderateMutation.isPending}
                         onClick={() => handleApprove(turf)}
-                        className="flex-1 gap-1.5"
+                        className="flex-1 gap-1.5 rounded-xl border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900"
                       >
                         <CheckCircle2 className="size-3.5" />
                         Approve
@@ -389,7 +397,7 @@ export default function AdminTurfsPage() {
                         size="sm"
                         disabled={moderateMutation.isPending}
                         onClick={() => openRejectDialog(turf)}
-                        className="flex-1 gap-1.5"
+                        className="flex-1 gap-1.5 rounded-xl border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 hover:text-rose-900"
                       >
                         <XCircle className="size-3.5" />
                         Reject
@@ -402,7 +410,7 @@ export default function AdminTurfsPage() {
                         size="sm"
                         disabled={moderateMutation.isPending}
                         onClick={() => setSuspendTarget(turf)}
-                        className="flex-1 gap-1.5"
+                        className="flex-1 gap-1.5 rounded-xl"
                       >
                         <Ban className="size-3.5" />
                         Suspend

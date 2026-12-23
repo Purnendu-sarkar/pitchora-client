@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowLeft, Check, Clock, MapPin, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  Clock,
+  MapPin,
+  Star,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -39,14 +46,14 @@ export function TurfDetailView({ slug }: { slug: string }) {
   if (isPending) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-5 w-44" />
+        <Skeleton className="aspect-[16/7] w-full rounded-2xl" />
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
-            <Skeleton className="aspect-[16/9] w-full rounded-xl" />
             <Skeleton className="h-8 w-2/3" />
-            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-28 w-full rounded-2xl" />
           </div>
-          <Skeleton className="h-80 w-full rounded-xl" />
+          <Skeleton className="h-80 w-full rounded-2xl" />
         </div>
       </div>
     );
@@ -61,7 +68,10 @@ export function TurfDetailView({ slug }: { slug: string }) {
           action={
             <Link
               href="/turfs"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "rounded-xl",
+              )}
             >
               Back to all turfs
             </Link>
@@ -87,78 +97,130 @@ export function TurfDetailView({ slug }: { slug: string }) {
   }
 
   const activeImage = turf.images[selectedIndex] ?? turf.images[0];
+  const sideImages = turf.images.slice(1, 3);
 
   return (
-    <div className="space-y-6">
-      <Link
-        href="/turfs"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        Back to turfs
-      </Link>
+    <div className="space-y-8">
+      {/* Top back link + breadcrumb */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Link
+            href="/turfs"
+            className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
+          >
+            <ArrowLeft className="size-3.5" />
+            Back to venues
+          </Link>
+          <ChevronRight className="size-3.5 opacity-60" />
+          <span>{turf.area}</span>
+          <ChevronRight className="size-3.5 opacity-60" />
+          <span className="truncate font-medium text-foreground">
+            {turf.name}
+          </span>
+        </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Left: gallery + details */}
-        <div className="space-y-6 lg:col-span-2">
-          <div className="space-y-3">
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-muted">
-              {activeImage ? (
+        <WishlistHeartButton
+          turfId={turf.id}
+          turfName={turf.name}
+          variant="detail"
+        />
+      </div>
+
+      {/* Asymmetric Photo Gallery (1 large left + 2 stacked right when >=3 images) */}
+      <div className="space-y-3">
+        {turf.images.length >= 3 ? (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-muted md:col-span-2 md:aspect-auto md:min-h-[360px]">
+              <Image
+                src={activeImage!.url}
+                alt={turf.name}
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 66vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
+              {sideImages.map((img, idx) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  onClick={() => setSelectedIndex(idx + 1)}
+                  className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-muted text-left transition-opacity hover:opacity-90"
+                >
+                  <Image
+                    src={img.url}
+                    alt={`${turf.name} view ${idx + 2}`}
+                    fill
+                    sizes="(max-width: 768px) 50vw, 33vw"
+                    className="object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="relative aspect-[16/9] max-h-[430px] w-full overflow-hidden rounded-2xl border border-border bg-muted">
+            {activeImage ? (
+              <Image
+                src={activeImage.url}
+                alt={turf.name}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 80vw"
+                className="object-cover"
+              />
+            ) : (
+              <TurfPlaceholder name={turf.name} sportType={turf.sportType} />
+            )}
+          </div>
+        )}
+
+        {turf.images.length > 1 ? (
+          <div className="flex gap-2.5 overflow-x-auto pb-1">
+            {turf.images.map((img, index) => (
+              <button
+                key={img.id}
+                type="button"
+                onClick={() => setSelectedIndex(index)}
+                className={cn(
+                  "relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border transition-all",
+                  index === selectedIndex
+                    ? "border-primary ring-2 ring-primary/30"
+                    : "border-border opacity-75 hover:opacity-100",
+                )}
+              >
                 <Image
-                  src={activeImage.url}
-                  alt={turf.name}
+                  src={img.url}
+                  alt={`${turf.name} thumbnail ${index + 1}`}
                   fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  sizes="96px"
                   className="object-cover"
                 />
-              ) : (
-                <TurfPlaceholder name={turf.name} sportType={turf.sportType} />
-              )}
-            </div>
-
-            {turf.images.length > 1 ? (
-              <div className="flex gap-2.5 overflow-x-auto pb-1">
-                {turf.images.map((img, index) => (
-                  <button
-                    key={img.id}
-                    type="button"
-                    onClick={() => setSelectedIndex(index)}
-                    className={cn(
-                      "relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border transition-all",
-                      index === selectedIndex
-                        ? "border-primary ring-2 ring-primary/30"
-                        : "border-border opacity-75 hover:opacity-100",
-                    )}
-                  >
-                    <Image
-                      src={img.url}
-                      alt={`${turf.name} view ${index + 1}`}
-                      fill
-                      sizes="96px"
-                      className="object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            ) : null}
+              </button>
+            ))}
           </div>
+        ) : null}
+      </div>
 
+      {/* Details + Sticky Booking Card */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Badge className="bg-primary/10 text-primary border border-primary/20">
+              <Badge className="rounded-full border-0 bg-lime px-3 py-0.5 text-xs font-semibold text-lime-foreground">
                 {SPORT_TYPE_LABELS[turf.sportType]}
               </Badge>
-              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-0.5 text-xs font-medium">
                 <Star
                   className={
                     turf.avgRating !== null
-                      ? "size-4 fill-amber-400 text-amber-500"
-                      : "size-4 text-muted-foreground"
+                      ? "size-3.5 fill-amber-400 text-amber-500"
+                      : "size-3.5 text-muted-foreground"
                   }
                 />
                 {turf.avgRating !== null ? (
-                  <span className="font-medium text-foreground">
+                  <span className="font-semibold text-foreground">
                     {turf.avgRating.toFixed(1)}{" "}
                     <span className="font-normal text-muted-foreground">
                       ({turf.reviewCount}{" "}
@@ -166,29 +228,22 @@ export function TurfDetailView({ slug }: { slug: string }) {
                     </span>
                   </span>
                 ) : (
-                  <span>No reviews yet</span>
+                  <span className="text-muted-foreground">No reviews yet</span>
                 )}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                {turf.name}
-              </h1>
-              <WishlistHeartButton
-                turfId={turf.id}
-                turfName={turf.name}
-                variant="detail"
-              />
-            </div>
+            <h1 className="font-serif text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
+              {turf.name}
+            </h1>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-4 text-primary" />
+                <MapPin className="size-4 text-olive" />
                 {turf.address}, {turf.area}, {turf.city}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="size-4 text-primary" />
+                <Clock className="size-4 text-olive" />
                 {formatHourRange(turf.openingHour, turf.closingHour)}
               </span>
             </div>
@@ -196,39 +251,45 @@ export function TurfDetailView({ slug }: { slug: string }) {
 
           <Separator />
 
-          <section className="space-y-2">
-            <h2 className="text-lg font-semibold text-foreground">
-              About this turf
-            </h2>
-            <p className="leading-relaxed text-muted-foreground">
-              {turf.description}
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-foreground">Amenities</h2>
-            {turf.amenities.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {turf.amenities.map((amenity) => (
-                  <Badge
-                    key={amenity}
-                    variant="secondary"
-                    className="gap-1.5 px-3 py-1 text-xs font-medium"
-                  >
-                    <Check className="size-3.5 text-primary" />
-                    {amenity}
-                  </Badge>
-                ))}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No amenities listed.
+          <Card className="rounded-2xl border border-border bg-card shadow-none">
+            <CardContent className="space-y-3 p-6">
+              <h2 className="font-serif text-xl font-semibold text-primary">
+                About this venue
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {turf.description}
               </p>
-            )}
-          </section>
+            </CardContent>
+          </Card>
 
-          <Card className="border border-border shadow-none">
-            <CardContent className="flex items-center gap-3.5 py-4">
+          <Card className="rounded-2xl border border-border bg-card shadow-none">
+            <CardContent className="space-y-3 p-6">
+              <h2 className="font-serif text-xl font-semibold text-primary">
+                Amenities &amp; facilities
+              </h2>
+              {turf.amenities.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {turf.amenities.map((amenity) => (
+                    <Badge
+                      key={amenity}
+                      variant="secondary"
+                      className="gap-1.5 rounded-full bg-secondary px-3.5 py-1 text-xs font-medium text-primary"
+                    >
+                      <Check className="size-3.5 text-olive" />
+                      {amenity}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No amenities listed.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border border-border bg-cream/70 shadow-none">
+            <CardContent className="flex items-center gap-3.5 p-5">
               <Avatar>
                 {turf.owner.avatarUrl ? (
                   <AvatarImage
@@ -236,12 +297,12 @@ export function TurfDetailView({ slug }: { slug: string }) {
                     alt={turf.owner.name}
                   />
                 ) : null}
-                <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                <AvatarFallback className="bg-primary font-semibold text-lime">
                   {getInitials(turf.owner.name)}
                 </AvatarFallback>
               </Avatar>
               <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   Hosted by
                 </p>
                 <p className="text-sm font-semibold text-foreground">
@@ -250,17 +311,16 @@ export function TurfDetailView({ slug }: { slug: string }) {
               </div>
             </CardContent>
           </Card>
+
+          <Separator />
+
+          <TurfReviewsSection turfSlug={turf.slug} />
         </div>
 
-        {/* Right: sticky interactive booking panel */}
         <div className="lg:col-span-1">
           <TurfBookingPanel turf={turf} />
         </div>
       </div>
-
-      <Separator />
-
-      <TurfReviewsSection turfSlug={turf.slug} />
     </div>
   );
 }

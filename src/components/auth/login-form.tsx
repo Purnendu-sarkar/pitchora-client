@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -20,6 +21,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { useLogin } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 import { safeNextPath } from "@/types/auth";
 
 const loginSchema = z.object({
@@ -40,9 +42,9 @@ const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
 };
 
 const DEMO_ACCOUNTS = [
-  { label: "Admin", email: "admin@pitchora.com", password: "Admin@123" },
-  { label: "Owner", email: "owner@pitchora.com", password: "Owner@123" },
   { label: "Player", email: "player@pitchora.com", password: "Player@123" },
+  { label: "Owner", email: "owner@pitchora.com", password: "Owner@123" },
+  { label: "Admin", email: "admin@pitchora.com", password: "Admin@123" },
 ] as const;
 
 export function LoginForm() {
@@ -56,6 +58,7 @@ export function LoginForm() {
     : null;
 
   const loginMutation = useLogin(nextPath);
+  const [activeDemo, setActiveDemo] = useState<string | null>(null);
 
   const {
     register,
@@ -89,7 +92,8 @@ export function LoginForm() {
     });
   };
 
-  const fillDemo = (email: string, password: string) => {
+  const fillDemo = (label: string, email: string, password: string) => {
+    setActiveDemo(label);
     setValue("email", email, { shouldValidate: true });
     setValue("password", password, { shouldValidate: true });
   };
@@ -99,9 +103,9 @@ export function LoginForm() {
     : "/register";
 
   return (
-    <Card className="border border-border shadow-none">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold tracking-tight">
+    <Card className="rounded-2xl border border-border bg-card shadow-[0_14px_40px_-20px_rgba(20,54,43,0.18)]">
+      <CardHeader className="space-y-1.5">
+        <CardTitle className="font-serif text-3xl font-semibold tracking-tight text-primary">
           Welcome back
         </CardTitle>
         <CardDescription>
@@ -110,10 +114,44 @@ export function LoginForm() {
       </CardHeader>
 
       <CardContent className="space-y-5">
+        {/* Segmented control styling for quick-fill demo accounts (role always comes from the account) */}
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Quick-fill demo account
+          </p>
+          <div
+            role="group"
+            aria-label="Demo accounts quick-fill"
+            className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-background p-1"
+          >
+            {DEMO_ACCOUNTS.map((demo) => {
+              const isActive = activeDemo === demo.label;
+              return (
+                <button
+                  key={demo.label}
+                  type="button"
+                  disabled={loginMutation.isPending}
+                  onClick={() =>
+                    fillDemo(demo.label, demo.email, demo.password)
+                  }
+                  className={cn(
+                    "rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isActive
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {demo.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {displayError ? (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+            className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <span>{displayError}</span>
@@ -146,7 +184,7 @@ export function LoginForm() {
           <Button
             type="submit"
             size="lg"
-            className="h-10 w-full font-semibold"
+            className="h-11 w-full rounded-xl bg-primary font-semibold text-primary-foreground hover:bg-primary/90"
             disabled={loginMutation.isPending}
           >
             {loginMutation.isPending ? (
@@ -170,34 +208,13 @@ export function LoginForm() {
 
         <GoogleAuthButton />
 
-        <div className="rounded-lg border border-border bg-muted/50 p-3.5 space-y-2.5">
-          <p className="text-xs font-medium text-muted-foreground">
-            Demo accounts for evaluation
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {DEMO_ACCOUNTS.map((demo) => (
-              <Button
-                key={demo.label}
-                type="button"
-                variant="outline"
-                size="sm"
-                className="bg-background text-xs font-medium"
-                disabled={loginMutation.isPending}
-                onClick={() => fillDemo(demo.email, demo.password)}
-              >
-                {demo.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-
         <p className="text-center text-sm text-muted-foreground">
-          New to Pitchora?{" "}
+          New here?{" "}
           <Link
             href={registerHref}
             className="font-semibold text-primary hover:underline"
           >
-            Create an account
+            Create account
           </Link>
         </p>
       </CardContent>

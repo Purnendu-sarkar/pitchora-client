@@ -3,6 +3,7 @@
 import {
   AlertCircle,
   ArrowRight,
+  ArrowUpRight,
   CalendarCheck,
   CheckCircle2,
   Clock,
@@ -15,9 +16,9 @@ import { StatCard, StatCardSkeleton } from "@/components/dashboard/stat-card";
 import { StatusBreakdown } from "@/components/dashboard/status-breakdown";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Eyebrow } from "@/components/shared/eyebrow";
 import { LoadingState } from "@/components/shared/loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -30,7 +31,13 @@ import { useAuth } from "@/hooks/use-auth";
 import { usePlayerDashboard } from "@/hooks/use-dashboard";
 import { formatDate, formatSlotRange, formatTaka } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { roleLabel } from "@/types/auth";
+
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
 
 export function PlayerOverview() {
   const { user, isLoading: authLoading } = useAuth();
@@ -43,31 +50,31 @@ export function PlayerOverview() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Welcome, {user.name}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <Eyebrow>Player Dashboard</Eyebrow>
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
+            {getTimeGreeting()}, {user.name.split(" ")[0]}.
           </h2>
           <p className="text-sm text-muted-foreground">
             Track upcoming turf sessions, approvals, and verified payments.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="w-fit font-medium">
-            {roleLabel(user.role)}
-          </Badge>
-          <Link
-            href="/turfs"
-            className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
-          >
-            <Compass className="size-4" />
-            Browse Turfs
-          </Link>
-        </div>
+        <Link
+          href="/turfs"
+          className={cn(
+            buttonVariants({ size: "sm" }),
+            "h-9 w-fit gap-1.5 rounded-xl bg-lime px-4 font-semibold text-lime-foreground hover:bg-lime/90",
+          )}
+        >
+          <Compass className="size-4" />
+          Browse Turfs
+          <ArrowUpRight className="size-3.5" />
+        </Link>
       </div>
 
       {stats && stats.awaitingPayment > 0 ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-700" />
             <div>
@@ -83,7 +90,10 @@ export function PlayerOverview() {
           </div>
           <Link
             href="/dashboard/player/bookings"
-            className={cn(buttonVariants({ size: "sm" }), "shrink-0 gap-1.5")}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "shrink-0 gap-1.5 rounded-xl bg-primary text-primary-foreground",
+            )}
           >
             Pay now
             <ArrowRight className="size-3.5" />
@@ -113,6 +123,7 @@ export function PlayerOverview() {
             ) : (
               <>
                 <StatCard
+                  tone="lime"
                   label="Total Bookings"
                   value={stats.totalBookings}
                   icon={CalendarCheck}
@@ -123,18 +134,21 @@ export function PlayerOverview() {
                   }
                 />
                 <StatCard
+                  tone="blue"
                   label="Upcoming"
                   value={stats.upcomingBookings}
                   icon={Clock}
                   subtext="Confirmed future slots"
                 />
                 <StatCard
+                  tone="peach"
                   label="Completed"
                   value={stats.completedBookings}
                   icon={CheckCircle2}
                   subtext="Played sessions"
                 />
                 <StatCard
+                  tone="sage"
                   label="Total Spent"
                   value={formatTaka(stats.totalSpent)}
                   icon={Wallet}
@@ -166,10 +180,12 @@ export function PlayerOverview() {
             />
           </div>
 
-          <Card className="border border-border shadow-none">
+          <Card className="rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)]">
             <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
               <div>
-                <CardTitle className="text-base">Recent Bookings</CardTitle>
+                <CardTitle className="font-serif text-lg font-semibold text-primary">
+                  Recent Bookings
+                </CardTitle>
                 <CardDescription>
                   Your latest 5 turf slot requests and confirmed matches
                 </CardDescription>
@@ -178,7 +194,7 @@ export function PlayerOverview() {
                 href="/dashboard/player/bookings"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "gap-1",
+                  "gap-1 rounded-xl",
                 )}
               >
                 All bookings
@@ -196,23 +212,23 @@ export function PlayerOverview() {
                   action={
                     <Link
                       href="/turfs"
-                      className={buttonVariants({ size: "sm" })}
+                      className={cn(buttonVariants({ size: "sm" }), "rounded-xl")}
                     >
                       Explore turfs
                     </Link>
                   }
                 />
               ) : (
-                <div className="divide-y divide-border">
+                <div className="divide-y divide-border/70">
                   {stats.recentBookings.map((booking) => (
                     <div
                       key={booking.id}
-                      className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0 space-y-0.5">
                         <Link
                           href={`/turfs/${booking.turf.slug}`}
-                          className="font-medium text-foreground hover:text-primary hover:underline"
+                          className="font-semibold text-foreground hover:text-primary hover:underline"
                         >
                           {booking.turf.name}
                         </Link>
@@ -223,7 +239,7 @@ export function PlayerOverview() {
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground">
+                        <span className="text-sm font-semibold text-primary">
                           {formatTaka(booking.totalPrice)}
                         </span>
                         <StatusBadge status={booking.status} />

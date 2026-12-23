@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Info, Loader2 } from "lucide-react";
+import { Clock, Info, Loader2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -92,26 +92,29 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
   };
 
   return (
-    <Card className="sticky top-6 border border-border shadow-none">
-      <CardHeader className="space-y-1">
+    <Card className="sticky top-20 rounded-2xl border border-border bg-card shadow-[0_12px_36px_-18px_rgba(20,54,43,0.18)]">
+      <CardHeader className="space-y-1.5 bg-cream/70 pb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Hourly rate
+        </p>
         <div>
-          <span className="text-2xl font-bold text-foreground">
+          <span className="font-serif text-3xl font-semibold text-primary">
             {formatTaka(turf.pricePerHour)}
           </span>
           <span className="text-sm text-muted-foreground"> / hour</span>
         </div>
-        <CardDescription className="flex items-center gap-1.5">
-          <Clock className="size-3.5" />
+        <CardDescription className="flex items-center gap-1.5 text-xs">
+          <Clock className="size-3.5 text-olive" />
           Open {formatHourRange(turf.openingHour, turf.closingHour)} (Dhaka)
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-5 pt-5">
         <Separator />
 
         {/* Date chips (next 14 days in Asia/Dhaka) */}
         <div className="space-y-2">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Select date
           </Label>
           <div className="flex gap-2 overflow-x-auto pb-1">
@@ -123,10 +126,10 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
                   type="button"
                   onClick={() => handleDateSelect(day.dateStr)}
                   className={cn(
-                    "flex shrink-0 flex-col items-center rounded-lg border px-3 py-1.5 text-center transition-colors",
+                    "flex shrink-0 flex-col items-center rounded-xl border px-3 py-1.5 text-center transition-colors",
                     isSelected
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-foreground hover:bg-muted",
+                      : "border-border bg-background text-foreground hover:bg-secondary",
                   )}
                 >
                   <span className="text-[11px] font-medium opacity-85">
@@ -142,8 +145,8 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
         {/* Slot grid */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-wider text-muted-foreground">
-              Hourly slots
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Choose a time
             </span>
             <span className="text-muted-foreground">
               {availFetching && !availLoading ? "Refreshing..." : "1 hr each"}
@@ -153,7 +156,7 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
           {availLoading ? (
             <div className="grid grid-cols-2 gap-2">
               {Array.from({ length: 8 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-9 w-full rounded-lg" />
+                <Skeleton key={idx} className="h-9 w-full rounded-xl" />
               ))}
             </div>
           ) : availError ? (
@@ -189,12 +192,12 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
                           : `Available for ${formatTaka(slot.pricePerHour)}`
                     }
                     className={cn(
-                      "rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors",
+                      "rounded-xl border px-2.5 py-2 text-xs font-medium transition-colors",
                       isSelected
                         ? "border-primary bg-primary text-primary-foreground"
                         : isAvailable
-                          ? "border-primary/40 bg-primary/5 text-foreground hover:bg-primary/15"
-                          : "cursor-not-allowed border-border bg-muted text-muted-foreground opacity-60",
+                          ? "border-olive/40 bg-secondary/60 text-foreground hover:border-primary hover:bg-secondary"
+                          : "cursor-not-allowed border-border bg-muted text-muted-foreground opacity-55",
                     )}
                   >
                     {label}
@@ -206,7 +209,7 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
 
           <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm border border-primary/50 bg-primary/10" />
+              <span className="size-2.5 rounded-sm border border-olive/50 bg-secondary" />
               Available
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -222,8 +225,8 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
 
         {/* Summary & CTA */}
         {selectedSlot ? (
-          <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs space-y-1">
-            <div className="flex items-center justify-between font-medium text-foreground">
+          <div className="space-y-1 rounded-xl border border-border bg-cream p-3.5 text-xs">
+            <div className="flex items-center justify-between font-semibold text-foreground">
               <span>
                 {activeDay?.dateLabel} ·{" "}
                 {formatSlotRange(
@@ -231,25 +234,25 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
                   selectedSlot.endHour,
                 )}
               </span>
-              <span className="font-bold">
+              <span className="font-bold text-primary">
                 {formatTaka(selectedSlot.pricePerHour)}
               </span>
             </div>
             <p className="text-muted-foreground">
-              Owner approves first; payment opens once approved.
+              Owner approves first; payment opens for 30 minutes once approved.
             </p>
           </div>
         ) : null}
 
         {authLoading ? (
-          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-11 w-full rounded-xl" />
         ) : !user ? (
           <div className="space-y-2.5">
             <Link
               href={`/login?next=${encodeURIComponent(`/turfs/${turf.slug}`)}`}
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "h-10 w-full font-semibold",
+                "h-11 w-full rounded-xl bg-lime font-semibold text-lime-foreground hover:bg-lime/90",
               )}
             >
               Log in to book
@@ -259,8 +262,8 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
             </p>
           </div>
         ) : user.role !== "PLAYER" ? (
-          <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-            <Info className="mt-0.5 size-4 shrink-0 text-primary" />
+          <div className="flex items-start gap-2 rounded-xl border border-border bg-cream p-3 text-xs text-muted-foreground">
+            <Info className="mt-0.5 size-4 shrink-0 text-olive" />
             <span>
               You are signed in as {user.role.toLowerCase().replace("_", " ")}.
               Switch to a player account to request slot bookings.
@@ -279,7 +282,7 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
                 maxLength={80}
                 placeholder="e.g. Dhaka Strikers"
                 disabled={createMutation.isPending}
-                className="h-9 bg-background"
+                className="h-9 rounded-xl bg-background"
               />
             </div>
 
@@ -288,7 +291,7 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
               size="lg"
               disabled={!selectedSlot || createMutation.isPending}
               onClick={handleRequestBooking}
-              className="h-10 w-full font-semibold"
+              className="h-11 w-full rounded-xl bg-lime font-semibold text-lime-foreground hover:bg-lime/90"
             >
               {createMutation.isPending ? (
                 <>
@@ -303,6 +306,11 @@ export function TurfBookingPanel({ turf }: { turf: Turf }) {
             </Button>
           </div>
         )}
+
+        <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+          <ShieldCheck className="size-3.5 text-olive" />
+          Database-locked slots · Server-verified checkout
+        </p>
       </CardContent>
     </Card>
   );

@@ -1,8 +1,15 @@
 "use client";
 
-import { ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+} from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { Container } from "@/components/shared/container";
 import { Logo } from "@/components/shared/logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -17,10 +24,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth, useLogout } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { roleHomePath, roleLabel } from "@/types/auth";
+
+const PUBLIC_NAV = [
+  { label: "Explore", href: "/turfs" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "For venue owners", href: "/owners" },
+] as const;
 
 function getInitials(name: string): string {
   return name
@@ -35,33 +55,117 @@ export function SiteHeader() {
   const { user, isLoading } = useAuth();
   const logoutMutation = useLogout();
   const router = useRouter();
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="border-b border-white/10 bg-surface-deep text-surface-deep-foreground">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <Logo tone="inverse" />
-          <nav className="hidden items-center gap-4 text-sm sm:flex">
-            <Link
-              href="/turfs"
-              className="text-surface-deep-foreground/80 transition-colors hover:text-surface-deep-foreground"
+        <div className="flex items-center gap-3">
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Open menu"
+                  className="md:hidden"
+                />
+              }
             >
-              Browse turfs
-            </Link>
-          </nav>
+              <Menu className="size-4" />
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 bg-background">
+              <SheetHeader className="border-b border-border pb-4 text-left">
+                <SheetTitle className="sr-only">Navigation</SheetTitle>
+                <Logo />
+              </SheetHeader>
+              <nav className="flex flex-col gap-1 p-4">
+                {PUBLIC_NAV.map((item) => {
+                  const active =
+                    pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-primary text-primary-foreground"
+                          : "text-foreground hover:bg-secondary",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+                {!user ? (
+                  <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        buttonVariants({ variant: "outline" }),
+                        "rounded-xl",
+                      )}
+                    >
+                      Log in
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(buttonVariants(), "rounded-xl")}
+                    >
+                      Get started
+                      <ArrowUpRight className="size-4" />
+                    </Link>
+                  </div>
+                ) : null}
+              </nav>
+            </SheetContent>
+          </Sheet>
+
+          <Logo />
         </div>
+
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-7 text-sm font-medium md:flex"
+        >
+          {PUBLIC_NAV.map((item) => {
+            const active =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative py-1 transition-colors",
+                  active
+                    ? "text-primary font-semibold after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary"
+                    : "text-muted-foreground hover:text-primary",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
         <div className="flex items-center gap-2.5">
           {isLoading ? (
-            <Skeleton className="h-8 w-36 bg-white/15" />
+            <Skeleton className="h-9 w-32 rounded-full" />
           ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
                   <Button
                     type="button"
-                    variant="ghost"
-                    className="h-9 gap-2 px-2 text-surface-deep-foreground hover:bg-white/10 hover:text-surface-deep-foreground"
+                    variant="outline"
+                    className="h-9 gap-2 rounded-full border-border bg-card px-2.5 text-foreground hover:bg-secondary"
                   />
                 }
               >
@@ -69,17 +173,17 @@ export function SiteHeader() {
                   {user.avatarUrl ? (
                     <AvatarImage src={user.avatarUrl} alt={user.name} />
                   ) : null}
-                  <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
+                  <AvatarFallback className="bg-primary text-xs font-semibold text-lime">
                     {getInitials(user.name)}
                   </AvatarFallback>
                 </Avatar>
                 <span className="hidden max-w-28 truncate text-sm font-medium sm:inline">
                   {user.name}
                 </span>
-                <Badge className="hidden border border-lime/30 bg-lime/15 text-lime sm:inline-flex">
+                <Badge className="hidden rounded-full bg-secondary text-primary sm:inline-flex">
                   {roleLabel(user.role)}
                 </Badge>
-                <ChevronDown className="size-3.5 opacity-75" />
+                <ChevronDown className="size-3.5 text-muted-foreground" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuGroup>
@@ -116,21 +220,19 @@ export function SiteHeader() {
             <>
               <Link
                 href="/login"
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "h-8 px-3 text-surface-deep-foreground hover:bg-white/10 hover:text-surface-deep-foreground",
-                )}
+                className="hidden rounded-xl px-3 py-2 text-sm font-medium text-foreground transition-colors hover:text-primary sm:inline-flex"
               >
-                Login
+                Log in
               </Link>
               <Link
                 href="/register"
                 className={cn(
                   buttonVariants({ size: "sm" }),
-                  "h-8 px-3 font-semibold",
+                  "h-9 gap-1 rounded-xl bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90",
                 )}
               >
-                Register
+                Get started
+                <ArrowUpRight className="size-3.5" />
               </Link>
             </>
           )}

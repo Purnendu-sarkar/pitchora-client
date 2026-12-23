@@ -54,8 +54,8 @@ function DataTableSkeleton({
   columnsCount: number;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="divide-y divide-border p-4">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.12)]">
+      <div className="divide-y divide-border/70 p-4">
         {Array.from({ length: rows }).map((_, rowIndex) => (
           <div
             key={rowIndex}
@@ -163,10 +163,10 @@ export function DataTable<TData>({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)]">
         <Table>
-          <TableHeader>
-            <TableRow>
+          <TableHeader className="bg-cream/80">
+            <TableRow className="border-border/70 hover:bg-transparent">
               {columns.map((column) => {
                 const isSorted = sortState?.columnId === column.id;
                 const SortIcon = !isSorted
@@ -176,12 +176,18 @@ export function DataTable<TData>({
                     : ArrowDown;
 
                 return (
-                  <TableHead key={column.id} className={column.headerClassName}>
+                  <TableHead
+                    key={column.id}
+                    className={cn(
+                      "px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground",
+                      column.headerClassName,
+                    )}
+                  >
                     {column.sortable && column.sortValue ? (
                       <button
                         type="button"
                         onClick={() => toggleSort(column.id)}
-                        className="inline-flex items-center gap-1.5 font-medium text-foreground hover:text-primary"
+                        className="inline-flex items-center gap-1.5 font-semibold text-foreground/80 hover:text-primary"
                       >
                         <span>{column.header}</span>
                         <SortIcon className="size-3.5 text-muted-foreground" />
@@ -196,9 +202,15 @@ export function DataTable<TData>({
           </TableHeader>
           <TableBody>
             {sortedData.map((row) => (
-              <TableRow key={getRowKey(row)}>
+              <TableRow
+                key={getRowKey(row)}
+                className="border-border/60 transition-colors hover:bg-secondary/35"
+              >
                 {columns.map((column) => (
-                  <TableCell key={column.id} className={column.cellClassName}>
+                  <TableCell
+                    key={column.id}
+                    className={cn("px-4 py-3.5", column.cellClassName)}
+                  >
                     {column.cell(row)}
                   </TableCell>
                 ))}

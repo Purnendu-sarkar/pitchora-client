@@ -43,8 +43,8 @@ export function BookingCard({
   return (
     <Card
       className={cn(
-        "border shadow-none",
-        highlight ? "border-amber-300 bg-amber-50/30" : "border-border",
+        "rounded-2xl border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)]",
+        highlight ? "border-amber-300 bg-amber-50/40" : "border-border",
       )}
     >
       <CardContent className="space-y-4 p-4 sm:p-5">
@@ -53,17 +53,20 @@ export function BookingCard({
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/turfs/${booking.turf.slug}`}
-                className="text-base font-semibold text-foreground hover:text-primary hover:underline"
+                className="font-serif text-lg font-semibold text-primary hover:underline"
               >
                 {booking.turf.name}
               </Link>
-              <Badge variant="secondary" className="text-[11px]">
+              <Badge
+                variant="secondary"
+                className="rounded-full bg-secondary text-[11px] font-semibold text-primary"
+              >
                 {SPORT_TYPE_LABELS[booking.turf.sportType]}
               </Badge>
             </div>
 
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="size-3.5 shrink-0 text-primary" />
+              <MapPin className="size-3.5 shrink-0 text-olive" />
               <span>
                 {booking.turf.area} · {booking.turf.address}
               </span>
@@ -76,21 +79,21 @@ export function BookingCard({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-sm sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 rounded-xl border border-border/80 bg-cream/70 p-3 text-sm sm:grid-cols-3">
           <div className="flex items-center gap-2">
-            <Calendar className="size-4 shrink-0 text-primary" />
+            <Calendar className="size-4 shrink-0 text-olive" />
             <span className="font-medium text-foreground">
               {formatDate(booking.bookingDate)}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Clock className="size-4 shrink-0 text-primary" />
+            <Clock className="size-4 shrink-0 text-olive" />
             <span className="font-medium text-foreground">
               {formatSlotRange(booking.startHour, booking.endHour)}
             </span>
           </div>
           <div className="sm:text-right">
-            <span className="font-bold text-foreground">
+            <span className="font-bold text-primary">
               {formatTaka(booking.totalPrice)}
             </span>
           </div>
@@ -100,8 +103,8 @@ export function BookingCard({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {viewer === "TURF_OWNER" ? (
               <>
-                <span className="inline-flex items-center gap-1.5 text-foreground font-medium">
-                  <User className="size-3.5 text-primary" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <User className="size-3.5 text-olive" />
                   {booking.player.name}
                 </span>
                 {booking.player.phone ? (
@@ -132,13 +135,13 @@ export function BookingCard({
 
         {booking.cancelReason &&
         (booking.status === "REJECTED" || booking.status === "CANCELLED") ? (
-          <p className="rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <p className="rounded-xl border border-border bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
             Reason: <span className="text-foreground">{booking.cancelReason}</span>
           </p>
         ) : null}
 
         {actions ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/70 pt-3">
             {actions}
           </div>
         ) : null}
@@ -151,13 +154,16 @@ export function BookingCardSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="space-y-4">
       {Array.from({ length: count }).map((_, index) => (
-        <Card key={index} className="border border-border shadow-none">
+        <Card
+          key={index}
+          className="rounded-2xl border border-border bg-card shadow-none"
+        >
           <CardContent className="space-y-3 p-5">
             <div className="flex items-center justify-between">
               <Skeleton className="h-5 w-48" />
               <Skeleton className="h-5 w-28 rounded-full" />
             </div>
-            <Skeleton className="h-11 w-full rounded-lg" />
+            <Skeleton className="h-11 w-full rounded-xl" />
             <Skeleton className="h-4 w-40" />
           </CardContent>
         </Card>

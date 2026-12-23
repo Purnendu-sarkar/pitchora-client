@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   ClipboardList,
   MapPin,
+  Plus,
   Trophy,
   Wallet,
 } from "lucide-react";
@@ -15,9 +16,9 @@ import { StatCard, StatCardSkeleton } from "@/components/dashboard/stat-card";
 import { StatusBreakdown } from "@/components/dashboard/status-breakdown";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { Eyebrow } from "@/components/shared/eyebrow";
 import { LoadingState } from "@/components/shared/loading-state";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -30,7 +31,13 @@ import { useAuth } from "@/hooks/use-auth";
 import { useOwnerDashboard } from "@/hooks/use-dashboard";
 import { formatDate, formatSlotRange, formatTaka } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { roleLabel } from "@/types/auth";
+
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
 
 export function OwnerOverview() {
   const { user, isLoading: authLoading } = useAuth();
@@ -43,47 +50,53 @@ export function OwnerOverview() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Welcome, {user.name}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <Eyebrow>Venue Owner Dashboard</Eyebrow>
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
+            {getTimeGreeting()}, {user.name.split(" ")[0]}.
           </h2>
           <p className="text-sm text-muted-foreground">
-            Monitor your turf performance, incoming booking requests, and revenue.
+            Monitor your turf performance, incoming booking requests, and
+            revenue.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="w-fit font-medium">
-            {roleLabel(user.role)}
-          </Badge>
-          <Link
-            href="/dashboard/owner/turfs/new"
-            className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
-          >
-            <MapPin className="size-4" />
-            Add Turf
-          </Link>
-        </div>
+        <Link
+          href="/dashboard/owner/turfs/new"
+          className={cn(
+            buttonVariants({ size: "sm" }),
+            "h-9 w-fit gap-1.5 rounded-xl bg-lime px-4 font-semibold text-lime-foreground hover:bg-lime/90",
+          )}
+        >
+          <Plus className="size-4" />
+          Add Turf
+        </Link>
       </div>
 
       {stats && stats.pendingRequests > 0 ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-700" />
             <div>
               <p className="text-sm font-semibold text-amber-950">
                 {stats.pendingRequests} booking{" "}
-                {stats.pendingRequests === 1 ? "request awaits" : "requests await"}{" "}
+                {stats.pendingRequests === 1
+                  ? "request awaits"
+                  : "requests await"}{" "}
                 your approval
               </p>
               <p className="text-xs text-amber-900/80">
-                Approve slots promptly so players can complete payment before the hold expires.
+                Approve slots promptly so players can complete payment before
+                the hold expires.
               </p>
             </div>
           </div>
           <Link
             href="/dashboard/owner/bookings"
-            className={cn(buttonVariants({ size: "sm" }), "shrink-0 gap-1.5")}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "shrink-0 gap-1.5 rounded-xl bg-primary text-primary-foreground",
+            )}
           >
             Review queue
             <ArrowRight className="size-3.5" />
@@ -113,28 +126,32 @@ export function OwnerOverview() {
             ) : (
               <>
                 <StatCard
+                  tone="lime"
+                  label="Total Earned"
+                  value={formatTaka(stats.totalEarned)}
+                  icon={Wallet}
+                  subtext={`This month: ${formatTaka(stats.thisMonthEarned)}`}
+                />
+                <StatCard
+                  tone="blue"
                   label="Total Turfs"
                   value={stats.totalTurfs}
                   icon={MapPin}
                   subtext={`${stats.approvedTurfs} approved · ${stats.pendingTurfs} pending`}
                 />
                 <StatCard
+                  tone="peach"
                   label="Pending Requests"
                   value={stats.pendingRequests}
                   icon={ClipboardList}
                   subtext={`${stats.totalBookings} total bookings`}
                 />
                 <StatCard
+                  tone="sage"
                   label="Upcoming"
                   value={stats.upcomingBookings}
                   icon={CalendarCheck}
                   subtext="Confirmed future slots"
-                />
-                <StatCard
-                  label="Total Earned"
-                  value={formatTaka(stats.totalEarned)}
-                  icon={Wallet}
-                  subtext={`This month: ${formatTaka(stats.thisMonthEarned)}`}
                 />
               </>
             )}
@@ -163,17 +180,19 @@ export function OwnerOverview() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Card className="border border-border shadow-none">
+            <Card className="rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)]">
               <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
                 <div>
-                  <CardTitle className="text-base">Top Performing Turfs</CardTitle>
+                  <CardTitle className="font-serif text-lg font-semibold text-primary">
+                    Top Performing Turfs
+                  </CardTitle>
                   <CardDescription>Ranked by verified revenue</CardDescription>
                 </div>
                 <Link
                   href="/dashboard/owner/turfs"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
-                    "gap-1",
+                    "gap-1 rounded-xl",
                   )}
                 >
                   Manage
@@ -191,25 +210,28 @@ export function OwnerOverview() {
                     action={
                       <Link
                         href="/dashboard/owner/turfs/new"
-                        className={buttonVariants({ size: "sm" })}
+                        className={cn(
+                          buttonVariants({ size: "sm" }),
+                          "rounded-xl",
+                        )}
                       >
                         Create turf
                       </Link>
                     }
                   />
                 ) : (
-                  <div className="divide-y divide-border">
+                  <div className="divide-y divide-border/70">
                     {stats.topTurfs.map((turf, index) => (
                       <div
                         key={turf.turfId}
                         className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-primary">
                             {index + 1}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate font-medium text-foreground">
+                            <p className="truncate font-semibold text-foreground">
                               {turf.name}
                             </p>
                             <p className="text-xs text-muted-foreground">
@@ -218,7 +240,7 @@ export function OwnerOverview() {
                             </p>
                           </div>
                         </div>
-                        <span className="shrink-0 text-sm font-semibold text-foreground">
+                        <span className="shrink-0 text-sm font-semibold text-primary">
                           {formatTaka(turf.earned)}
                         </span>
                       </div>
@@ -228,17 +250,21 @@ export function OwnerOverview() {
               </CardContent>
             </Card>
 
-            <Card className="border border-border shadow-none">
+            <Card className="rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)]">
               <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
                 <div>
-                  <CardTitle className="text-base">Recent Bookings</CardTitle>
-                  <CardDescription>Latest requests across your turfs</CardDescription>
+                  <CardTitle className="font-serif text-lg font-semibold text-primary">
+                    Recent Bookings
+                  </CardTitle>
+                  <CardDescription>
+                    Latest requests across your turfs
+                  </CardDescription>
                 </div>
                 <Link
                   href="/dashboard/owner/bookings"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
-                    "gap-1",
+                    "gap-1 rounded-xl",
                   )}
                 >
                   All requests
@@ -255,23 +281,27 @@ export function OwnerOverview() {
                     description="Incoming slot requests from players will appear here."
                   />
                 ) : (
-                  <div className="divide-y divide-border">
+                  <div className="divide-y divide-border/70">
                     {stats.recentBookings.map((booking) => (
                       <div
                         key={booking.id}
                         className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="min-w-0 space-y-0.5">
-                          <p className="truncate font-medium text-foreground">
+                          <p className="truncate font-semibold text-foreground">
                             {booking.turf.name}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {booking.player.name} · {formatDate(booking.bookingDate)}{" "}
-                            · {formatSlotRange(booking.startHour, booking.endHour)}
+                            {booking.player.name} ·{" "}
+                            {formatDate(booking.bookingDate)} ·{" "}
+                            {formatSlotRange(
+                              booking.startHour,
+                              booking.endHour,
+                            )}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-foreground">
+                          <span className="text-sm font-semibold text-primary">
                             {formatTaka(booking.totalPrice)}
                           </span>
                           <StatusBadge status={booking.status} />

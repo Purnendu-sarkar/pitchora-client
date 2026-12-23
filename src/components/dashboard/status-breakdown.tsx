@@ -41,9 +41,11 @@ function BreakdownCard({
   isPending = false,
 }: BreakdownCardProps) {
   return (
-    <Card className="border border-border shadow-none">
+    <Card className="rounded-2xl border border-border bg-card shadow-[0_6px_24px_-16px_rgba(20,54,43,0.14)]">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle className="font-serif text-lg font-semibold text-primary">
+          {title}
+        </CardTitle>
         {description ? (
           <CardDescription>{description}</CardDescription>
         ) : null}
@@ -86,7 +88,9 @@ function BreakdownCard({
                         "h-full rounded-full transition-all",
                         row.barClass,
                       )}
-                      style={{ width: `${Math.max(pct, row.count > 0 ? 4 : 0)}%` }}
+                      style={{
+                        width: `${Math.max(pct, row.count > 0 ? 4 : 0)}%`,
+                      }}
                     />
                   </div>
                 </div>
@@ -136,8 +140,8 @@ export function StatusBreakdown({
 }
 
 const ROLE_BAR_CLASSES: Record<Role, string> = {
-  PLAYER: "bg-primary",
-  TURF_OWNER: "bg-foreground",
+  PLAYER: "bg-olive",
+  TURF_OWNER: "bg-primary",
   ADMIN: "bg-sky-600",
 };
 

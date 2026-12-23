@@ -254,10 +254,10 @@ export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
   const eligibility = eligibilityQuery.data;
 
   return (
-    <section id="reviews" className="scroll-mt-24 space-y-6 pt-4">
+    <section id="reviews" className="scroll-mt-24 space-y-6 pt-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
+          <h2 className="font-serif text-2xl font-semibold tracking-tight text-primary">
             Player Reviews
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -281,11 +281,11 @@ export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
         <div className="space-y-6">
           {/* Summary + distribution */}
           {summary ? (
-            <Card className="border border-border shadow-none">
+            <Card className="rounded-2xl border border-border bg-cream/70 shadow-none">
               <CardContent className="grid grid-cols-1 gap-6 p-5 md:grid-cols-3 md:items-center">
                 <div className="space-y-1.5 md:border-r md:border-border md:pr-6">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-4xl font-bold tracking-tight text-foreground">
+                    <span className="font-serif text-4xl font-semibold tracking-tight text-primary">
                       {summary.avgRating !== null
                         ? summary.avgRating.toFixed(1)
                         : "—"}
