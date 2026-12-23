@@ -38,9 +38,9 @@ const DHAKA_TRUST_AREAS = [
   "Mirpur",
   "Uttara",
   "Dhanmondi",
-  "Bashundhara",
-  "Gulshan",
-  "Banani",
+  "Mohammadpur",
+  "Bashundhara R/A",
+  "Badda",
 ] as const;
 
 const SPORT_CATEGORIES: Array<{

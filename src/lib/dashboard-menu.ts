@@ -65,6 +65,11 @@ export const DASHBOARD_MENU_BY_ROLE: Record<Role, DashboardMenuItem[]> = {
       icon: CalendarCheck,
     },
     { label: "Payments", href: "/dashboard/admin/payments", icon: CreditCard },
+    {
+      label: "Notifications",
+      href: "/dashboard/notifications",
+      icon: Bell,
+    },
   ],
 };
 

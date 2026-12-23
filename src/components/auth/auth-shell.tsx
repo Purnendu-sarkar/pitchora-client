@@ -1,5 +1,8 @@
+"use client";
+
 import { ArrowLeft, CalendarCheck, ShieldCheck, Zap } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { Logo } from "@/components/shared/logo";
@@ -19,7 +22,36 @@ const HIGHLIGHTS = [
   },
 ];
 
-export function AuthShell({ children }: { children: ReactNode }) {
+interface AuthShellProps {
+  children: ReactNode;
+  eyebrow?: string;
+  headingLine?: string;
+  headingAccent?: string;
+  description?: string;
+}
+
+export function AuthShell({
+  children,
+  eyebrow,
+  headingLine,
+  headingAccent,
+  description,
+}: AuthShellProps) {
+  const pathname = usePathname();
+  const isRegister = pathname?.startsWith("/register");
+
+  const resolvedEyebrow =
+    eyebrow ?? (isRegister ? "Create your account" : "Welcome to Pitchora");
+  const resolvedHeadingLine =
+    headingLine ?? (isRegister ? "Your next game" : "Good to see");
+  const resolvedHeadingAccent =
+    headingAccent ?? (isRegister ? "starts here." : "you again.");
+  const resolvedDescription =
+    description ??
+    (isRegister
+      ? "Book approved Dhaka turfs by the hour or list your own pitch with zero double bookings."
+      : "Pick up where you left off, confirm your next hour on the pitch, or manage incoming venue requests.");
+
   return (
     <div className="min-h-screen bg-cream lg:grid lg:grid-cols-[1.2fr_1fr]">
       {/* Mobile brand header */}
@@ -61,14 +93,15 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
         <div className="relative z-10 max-w-md space-y-6">
           <div className="space-y-3">
-            <Eyebrow tone="inverse">Welcome to Pitchora</Eyebrow>
+            <Eyebrow tone="inverse">{resolvedEyebrow}</Eyebrow>
             <h1 className="font-serif text-4xl leading-[1.06] font-semibold tracking-tight xl:text-5xl">
-              Good to see{" "}
-              <span className="block italic text-lime">you again.</span>
+              {resolvedHeadingLine}{" "}
+              <span className="block italic text-lime">
+                {resolvedHeadingAccent}
+              </span>
             </h1>
             <p className="text-sm leading-relaxed text-surface-deep-foreground/75 sm:text-base">
-              Pick up where you left off, confirm your next hour on the pitch,
-              or manage incoming venue requests.
+              {resolvedDescription}
             </p>
           </div>
 

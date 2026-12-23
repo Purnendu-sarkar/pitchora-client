@@ -132,12 +132,12 @@ export function PaymentResultView({
   if (isConfirmedPaid) {
     return (
       <Container className="max-w-xl py-12">
-        <Card className="border border-border shadow-none">
+        <Card className="rounded-2xl border border-border bg-card shadow-[0_10px_30px_-18px_rgba(20,54,43,0.18)]">
           <CardHeader className="space-y-3 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-tint-lime text-primary">
               <CheckCircle2 className="size-6" />
             </div>
-            <CardTitle className="text-2xl font-bold">
+            <CardTitle className="font-serif text-2xl font-semibold text-primary sm:text-3xl">
               Payment confirmed
             </CardTitle>
             <CardDescription>
@@ -146,7 +146,7 @@ export function PaymentResultView({
           </CardHeader>
 
           <CardContent className="space-y-6">
-            <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-2.5 text-sm">
+            <div className="space-y-2.5 rounded-2xl border border-border/80 bg-cream/70 p-4 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Turf</span>
                 <span className="font-semibold text-foreground">
@@ -185,7 +185,7 @@ export function PaymentResultView({
                 href={getInvoiceDownloadUrl(booking.id)}
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "h-10 flex-1 gap-2 font-semibold",
+                  "h-10 flex-1 gap-2 rounded-xl bg-lime font-semibold text-lime-foreground hover:bg-lime/90",
                 )}
               >
                 <Download className="size-4" />
@@ -195,7 +195,7 @@ export function PaymentResultView({
                 href="/dashboard/player/bookings"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-10 flex-1 font-semibold",
+                  "h-10 flex-1 rounded-xl font-semibold",
                 )}
               >
                 My Bookings
@@ -209,12 +209,12 @@ export function PaymentResultView({
 
   return (
     <Container className="max-w-xl py-12">
-      <Card className="border border-border shadow-none">
+      <Card className="rounded-2xl border border-border bg-card shadow-[0_10px_30px_-18px_rgba(20,54,43,0.18)]">
         <CardHeader className="space-y-3 text-center">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+          <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
             <AlertCircle className="size-6" />
           </div>
-          <CardTitle className="text-2xl font-bold">
+          <CardTitle className="font-serif text-2xl font-semibold text-primary sm:text-3xl">
             {booking.status === "EXPIRED"
               ? "Payment window expired"
               : "Payment not completed"}
@@ -227,7 +227,7 @@ export function PaymentResultView({
         </CardHeader>
 
         <CardContent className="space-y-6">
-          <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-2.5 text-sm">
+          <div className="space-y-2.5 rounded-2xl border border-border/80 bg-cream/70 p-4 text-sm">
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground">Turf</span>
               <span className="font-semibold text-foreground">
@@ -255,7 +255,7 @@ export function PaymentResultView({
               href="/dashboard/player/bookings"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "h-10 flex-1 gap-2 font-semibold",
+                "h-10 flex-1 gap-2 rounded-xl bg-lime font-semibold text-lime-foreground hover:bg-lime/90",
               )}
             >
               <RefreshCw className="size-4" />
@@ -265,7 +265,7 @@ export function PaymentResultView({
               href="/turfs"
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
-                "h-10 flex-1 font-semibold",
+                "h-10 flex-1 rounded-xl font-semibold",
               )}
             >
               Browse turfs

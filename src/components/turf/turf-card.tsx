@@ -27,10 +27,12 @@ export function TurfCard({
     turf.avgRating !== null && turf.avgRating >= 4.5 && turf.reviewCount >= 1;
 
   return (
-    <Link
-      href={`/turfs/${turf.slug}`}
-      className="group block h-full rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <div className="group relative h-full rounded-[18px]">
+      <Link
+        href={`/turfs/${turf.slug}`}
+        aria-label={`View ${turf.name}`}
+        className="absolute inset-0 z-10 rounded-[18px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      />
       <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-[18px] border border-border bg-card py-0 shadow-[0_6px_24px_-14px_rgba(20,54,43,0.18)] transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary/35 group-hover:shadow-[0_14px_30px_-14px_rgba(20,54,43,0.22)]">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
           {coverImage ? (
@@ -57,35 +59,6 @@ export function TurfCard({
               </Badge>
             )}
           </div>
-
-          {/* Top-right rating pill + optional player heart */}
-          <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card/95 px-2.5 py-0.5 text-xs font-semibold text-foreground backdrop-blur-xs">
-              <Star
-                className={
-                  turf.avgRating !== null
-                    ? "size-3 fill-amber-400 text-amber-500"
-                    : "size-3 text-muted-foreground"
-                }
-              />
-              {turf.avgRating !== null ? (
-                <span>
-                  {turf.avgRating.toFixed(1)}
-                  <span className="ml-0.5 font-normal text-muted-foreground">
-                    ({turf.reviewCount})
-                  </span>
-                </span>
-              ) : (
-                <span className="text-muted-foreground">New</span>
-              )}
-            </span>
-
-            <WishlistHeartButton
-              turfId={turf.id}
-              turfName={turf.name}
-              variant="card"
-            />
-          </div>
         </div>
 
         <CardHeader className="space-y-1.5 px-5 pt-4 pb-2">
@@ -111,7 +84,9 @@ export function TurfCard({
           <span className="text-xs font-medium text-muted-foreground">
             {SPORT_TYPE_LABELS[turf.sportType]} turf
           </span>
-          {footerAction ?? (
+          {footerAction ? (
+            <div className="relative z-20">{footerAction}</div>
+          ) : (
             <div className="text-right">
               <span className="text-base font-bold text-primary">
                 {formatTaka(turf.pricePerHour)}
@@ -121,7 +96,37 @@ export function TurfCard({
           )}
         </CardFooter>
       </Card>
-    </Link>
+
+      {/* Sibling rating pill + player heart positioned above overlay link */}
+      <div className="pointer-events-none absolute top-3 right-3 z-20 flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card/95 px-2.5 py-0.5 text-xs font-semibold text-foreground backdrop-blur-xs">
+          <Star
+            className={
+              turf.avgRating !== null
+                ? "size-3 fill-amber-400 text-amber-500"
+                : "size-3 text-muted-foreground"
+            }
+          />
+          {turf.avgRating !== null ? (
+            <span>
+              {turf.avgRating.toFixed(1)}
+              <span className="ml-0.5 font-normal text-muted-foreground">
+                ({turf.reviewCount})
+              </span>
+            </span>
+          ) : (
+            <span className="text-muted-foreground">New</span>
+          )}
+        </span>
+
+        <WishlistHeartButton
+          turfId={turf.id}
+          turfName={turf.name}
+          variant="card"
+          className="pointer-events-auto"
+        />
+      </div>
+    </div>
   );
 }
 
