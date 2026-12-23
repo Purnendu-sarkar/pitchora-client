@@ -1,22 +1,16 @@
 import Link from "next/link";
 import { ApiStatusIndicator } from "@/components/home/api-status-indicator";
 import { Container } from "@/components/shared/container";
-import { Logo } from "@/components/shared/logo";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { SiteFooter } from "@/components/shared/site-footer";
+import { SiteHeader } from "@/components/shared/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-surface-deep text-surface-deep-foreground">
-        <Container className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <Logo tone="inverse" />
-          <p className="text-sm text-surface-deep-foreground/80">
-            Find your turf. Book your hour. Play your game.
-          </p>
-        </Container>
-      </header>
+      <SiteHeader />
 
       <section className="border-b border-white/10 bg-surface-deep text-surface-deep-foreground">
         <Container className="py-14 sm:py-20">
@@ -66,14 +60,7 @@ export default function HomePage() {
         </Container>
       </main>
 
-      <footer className="bg-surface-deep text-surface-deep-foreground">
-        <Container className="flex flex-col gap-2 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-semibold">Pitchora</span>
-          <span className="text-surface-deep-foreground/75">
-            Find your turf. Book your hour. Play your game.
-          </span>
-        </Container>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
