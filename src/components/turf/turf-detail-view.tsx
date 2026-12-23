@@ -1,34 +1,22 @@
 "use client";
 
-import {
-  ArrowLeft,
-  CalendarClock,
-  Check,
-  Clock,
-  MapPin,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, Check, Clock, MapPin, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { TurfBookingPanel } from "@/components/turf/turf-booking-panel";
 import { TurfPlaceholder } from "@/components/turf/turf-placeholder";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth } from "@/hooks/use-auth";
 import { useTurf } from "@/hooks/use-turfs";
 import { ApiError } from "@/lib/api-client";
-import { formatHourRange, formatTaka } from "@/lib/format";
+import { formatHourRange } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { SPORT_TYPE_LABELS } from "@/types/turf";
 
@@ -44,7 +32,6 @@ function getInitials(name: string): string {
 export function TurfDetailView({ slug }: { slug: string }) {
   const { data: turf, isPending, isError, error, refetch, isFetching } =
     useTurf(slug);
-  const { user, isLoading: authLoading } = useAuth();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   if (isPending) {
@@ -57,7 +44,7 @@ export function TurfDetailView({ slug }: { slug: string }) {
             <Skeleton className="h-8 w-2/3" />
             <Skeleton className="h-24 w-full" />
           </div>
-          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-80 w-full rounded-xl" />
         </div>
       </div>
     );
@@ -256,59 +243,9 @@ export function TurfDetailView({ slug }: { slug: string }) {
           </Card>
         </div>
 
-        {/* Right: sticky booking placeholder */}
+        {/* Right: sticky interactive booking panel */}
         <div className="lg:col-span-1">
-          <Card className="sticky top-6 border border-border shadow-none">
-            <CardHeader>
-              <div className="flex items-baseline justify-between gap-2">
-                <div>
-                  <span className="text-2xl font-bold text-foreground">
-                    {formatTaka(turf.pricePerHour)}
-                  </span>
-                  <span className="text-sm text-muted-foreground"> / hour</span>
-                </div>
-              </div>
-              <CardDescription className="flex items-center gap-1.5">
-                <Clock className="size-3.5" />
-                Open {formatHourRange(turf.openingHour, turf.closingHour)}
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="space-y-4">
-              <Separator />
-
-              {authLoading ? (
-                <Skeleton className="h-10 w-full" />
-              ) : user ? (
-                <div className="rounded-lg border border-dashed border-border bg-muted/40 p-4 space-y-1.5 text-sm">
-                  <div className="flex items-center gap-2 font-medium text-foreground">
-                    <CalendarClock className="size-4 text-primary" />
-                    Slot booking opens in the next step
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Hourly slot selection and booking requests will appear here
-                    once Step 7 lands.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <p className="text-xs text-muted-foreground">
-                    Sign in with your Pitchora account to request hourly slots
-                    when booking opens.
-                  </p>
-                  <Link
-                    href={`/login?next=${encodeURIComponent(`/turfs/${turf.slug}`)}`}
-                    className={cn(
-                      buttonVariants({ size: "lg" }),
-                      "h-10 w-full font-semibold",
-                    )}
-                  >
-                    Log in to book
-                  </Link>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <TurfBookingPanel turf={turf} />
         </div>
       </div>
     </div>

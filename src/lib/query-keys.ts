@@ -1,3 +1,4 @@
+import type { MyBookingsQuery, OwnerBookingsQuery } from "@/types/booking";
 import type {
   AdminTurfsQuery,
   MyTurfsQuery,
@@ -20,6 +21,8 @@ export const queryKeys = {
       [...queryKeys.turfs.lists(), params] as const,
     details: () => [...queryKeys.turfs.all, "detail"] as const,
     detail: (slug: string) => [...queryKeys.turfs.details(), slug] as const,
+    availability: (slug: string, date: string) =>
+      [...queryKeys.turfs.all, "availability", slug, date] as const,
     mineLists: () => [...queryKeys.turfs.all, "mine"] as const,
     mine: (params: MyTurfsQuery) =>
       [...queryKeys.turfs.mineLists(), params] as const,
@@ -28,5 +31,15 @@ export const queryKeys = {
     adminLists: () => [...queryKeys.turfs.all, "admin"] as const,
     adminList: (params: AdminTurfsQuery) =>
       [...queryKeys.turfs.adminLists(), params] as const,
+  },
+  bookings: {
+    all: ["bookings"] as const,
+    mineLists: () => [...queryKeys.bookings.all, "mine"] as const,
+    mine: (params: MyBookingsQuery) =>
+      [...queryKeys.bookings.mineLists(), params] as const,
+    ownerLists: () => [...queryKeys.bookings.all, "owner"] as const,
+    owner: (params: OwnerBookingsQuery) =>
+      [...queryKeys.bookings.ownerLists(), params] as const,
+    detail: (id: string) => [...queryKeys.bookings.all, "detail", id] as const,
   },
 } as const;

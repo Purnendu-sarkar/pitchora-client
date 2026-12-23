@@ -1,0 +1,202 @@
+"use client";
+
+import { CalendarCheck, Compass, XCircle } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
+import {
+  BookingCard,
+  BookingCardSkeleton,
+} from "@/components/booking/booking-card";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { PaginationControls } from "@/components/shared/pagination-controls";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCancelBooking, useMyBookings } from "@/hooks/use-bookings";
+import { cn } from "@/lib/utils";
+import type { Booking, BookingStatus } from "@/types/booking";
+
+type StatusFilter = "ALL" | BookingStatus;
+
+const PLAYER_TABS: Array<{ value: StatusFilter; label: string }> = [
+  { value: "ALL", label: "All" },
+  { value: "PENDING_APPROVAL", label: "Pending" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "CONFIRMED", label: "Confirmed" },
+  { value: "COMPLETED", label: "Completed" },
+  { value: "CANCELLED", label: "Cancelled" },
+];
+
+export default function PlayerBookingsPage() {
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [page, setPage] = useState(1);
+  const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
+
+  const { data, isPending, isError, error, refetch, isFetching } =
+    useMyBookings({
+      status: statusFilter === "ALL" ? undefined : statusFilter,
+      page,
+      limit: 10,
+    });
+
+  const cancelMutation = useCancelBooking();
+
+  const bookings = data?.data ?? [];
+  const meta = data?.meta;
+
+  const handleConfirmCancel = () => {
+    if (!cancelTarget) return;
+
+    cancelMutation.mutate(
+      { id: cancelTarget.id },
+      {
+        onSuccess: (res) => {
+          setCancelTarget(null);
+          toast.success(res.message);
+        },
+        onError: (err) => {
+          toast.error(
+            err instanceof Error ? err.message : "Could not cancel booking.",
+          );
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Player Workspace"
+        title="My Bookings"
+        description="Track approval requests, payment hold windows, and confirmed match slots."
+        action={
+          <Link
+            href="/turfs"
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "h-9 gap-1.5 px-4 font-semibold",
+            )}
+          >
+            <Compass className="size-4" />
+            Browse turfs
+          </Link>
+        }
+      />
+
+      <Tabs
+        value={statusFilter}
+        onValueChange={(value) => {
+          setStatusFilter(value as StatusFilter);
+          setPage(1);
+        }}
+      >
+        <TabsList className="h-auto flex-wrap">
+          {PLAYER_TABS.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+
+      {isPending ? (
+        <BookingCardSkeleton count={3} />
+      ) : isError ? (
+        <ErrorState
+          title="Could not load your bookings"
+          message={
+            error instanceof Error ? error.message : "Failed to fetch bookings."
+          }
+          onRetry={() => void refetch()}
+          isRetrying={isFetching}
+        />
+      ) : bookings.length === 0 ? (
+        <EmptyState
+          icon={<CalendarCheck className="size-5" />}
+          title={
+            statusFilter === "ALL"
+              ? "No bookings yet"
+              : `No ${statusFilter.toLowerCase().replace("_", " ")} bookings`
+          }
+          description={
+            statusFilter === "ALL"
+              ? "Find an approved turf and request your first hourly match slot."
+              : "Switch tabs or view all bookings."
+          }
+          action={
+            statusFilter === "ALL" ? (
+              <Link
+                href="/turfs"
+                className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
+              >
+                <Compass className="size-4" />
+                Explore turfs
+              </Link>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setStatusFilter("ALL");
+                  setPage(1);
+                }}
+              >
+                Show all bookings
+              </Button>
+            )
+          }
+        />
+      ) : (
+        <div className="space-y-4">
+          {bookings.map((booking) => {
+            const canCancel =
+              booking.status === "PENDING_APPROVAL" ||
+              booking.status === "APPROVED";
+
+            return (
+              <BookingCard
+                key={booking.id}
+                booking={booking}
+                viewer="PLAYER"
+                actions={
+                  canCancel ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCancelTarget(booking)}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      <XCircle className="size-3.5" />
+                      Cancel booking
+                    </Button>
+                  ) : undefined
+                }
+              />
+            );
+          })}
+
+          {meta ? (
+            <PaginationControls meta={meta} onPageChange={setPage} />
+          ) : null}
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(cancelTarget)}
+        onOpenChange={(open) => {
+          if (!open) setCancelTarget(null);
+        }}
+        title="Cancel booking?"
+        description="This releases the slot immediately so other players can book it."
+        confirmLabel="Cancel booking"
+        isPending={cancelMutation.isPending}
+        onConfirm={handleConfirmCancel}
+      />
+    </div>
+  );
+}
