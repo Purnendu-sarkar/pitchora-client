@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -53,7 +54,10 @@ export function getNotificationIcon(type: NotificationType) {
 export function NotificationBell() {
   const router = useRouter();
   const { data: unreadCount = 0 } = useUnreadNotificationCount(true);
-  const { data: listData, isPending } = useNotifications({ page: 1, limit: 6 }, true);
+  const { data: listData, isPending, isError, refetch } = useNotifications(
+    { page: 1, limit: 6 },
+    true,
+  );
   const markReadMutation = useMarkNotificationRead();
   const markAllMutation = useMarkAllNotificationsRead();
 
@@ -90,12 +94,14 @@ export function NotificationBell() {
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-80 sm:w-96 p-0"
+        className="w-[min(22rem,calc(100vw-1.5rem))] sm:w-96 p-0"
       >
         <div className="flex items-center justify-between px-3 py-2.5">
-          <DropdownMenuLabel className="p-0 text-sm font-semibold text-foreground">
-            Notifications
-          </DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="p-0 text-sm font-semibold text-foreground">
+              Notifications
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
           {unreadCount > 0 ? (
             <button
               type="button"
@@ -116,6 +122,20 @@ export function NotificationBell() {
             <p className="px-3 py-6 text-center text-xs text-muted-foreground">
               Loading notifications...
             </p>
+          ) : isError ? (
+            <div className="space-y-2 px-3 py-5 text-center">
+              <p className="text-xs text-destructive">
+                Could not load notifications.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => void refetch()}
+              >
+                Retry
+              </Button>
+            </div>
           ) : notifications.length === 0 ? (
             <p className="px-3 py-6 text-center text-xs text-muted-foreground">
               No notifications yet.
@@ -175,13 +195,13 @@ export function NotificationBell() {
         </div>
 
         <DropdownMenuSeparator className="my-0" />
-        <div className="p-1.5">
-          <Link
-            href="/dashboard/notifications"
-            className="block w-full rounded-md px-2 py-1.5 text-center text-xs font-medium text-primary hover:bg-muted"
+        <div className="p-1">
+          <DropdownMenuItem
+            render={<Link href="/dashboard/notifications" />}
+            className="w-full cursor-pointer justify-center text-xs font-medium text-primary"
           >
             View all notifications
-          </Link>
+          </DropdownMenuItem>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
