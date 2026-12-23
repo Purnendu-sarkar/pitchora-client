@@ -29,6 +29,7 @@ export const DASHBOARD_MENU_BY_ROLE: Record<Role, DashboardMenuItem[]> = {
       href: "/dashboard/player/bookings",
       icon: CalendarCheck,
     },
+    { label: "Payments", href: "/dashboard/player/payments", icon: CreditCard },
     { label: "Wishlist", href: "/dashboard/player/wishlist", icon: Heart },
     { label: "Reviews", href: "/dashboard/player/reviews", icon: Star },
     {

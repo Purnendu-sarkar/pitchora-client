@@ -54,6 +54,13 @@ export const bookingApi = {
       `/bookings/owner${buildQueryString({ ...params })}`,
     ),
 
+  getBookingById: async (id: string): Promise<Booking> => {
+    const response = await apiClient.get<ApiResponse<Booking>>(
+      `/bookings/${encodeURIComponent(id)}`,
+    );
+    return response.data;
+  },
+
   approveBooking: async (
     id: string,
   ): Promise<{ booking: Booking; message: string }> => {

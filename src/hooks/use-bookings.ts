@@ -50,6 +50,23 @@ export function useOwnerBookings(params: OwnerBookingsQuery = {}) {
   });
 }
 
+export function useBooking(id: string | null) {
+  return useQuery({
+    queryKey: queryKeys.bookings.detail(id ?? ""),
+    queryFn: () => bookingApi.getBookingById(id!),
+    enabled: Boolean(id),
+    retry: (failureCount, error) => {
+      if (
+        error instanceof ApiError &&
+        (error.status === 404 || error.status === 401 || error.status === 403)
+      ) {
+        return false;
+      }
+      return failureCount < 1;
+    },
+  });
+}
+
 export function useCreateBooking(turfSlug: string) {
   const queryClient = useQueryClient();
 

@@ -1,6 +1,13 @@
 "use client";
 
-import { CalendarCheck, Compass, XCircle } from "lucide-react";
+import {
+  CalendarCheck,
+  Compass,
+  CreditCard,
+  Download,
+  Loader2,
+  XCircle,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -16,6 +23,9 @@ import { PaginationControls } from "@/components/shared/pagination-controls";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCancelBooking, useMyBookings } from "@/hooks/use-bookings";
+import { useInitiatePayment } from "@/hooks/use-payments";
+import { formatHoldRemaining } from "@/lib/format";
+import { getInvoiceDownloadUrl } from "@/lib/payment-api";
 import { cn } from "@/lib/utils";
 import type { Booking, BookingStatus } from "@/types/booking";
 
@@ -43,6 +53,25 @@ export default function PlayerBookingsPage() {
     });
 
   const cancelMutation = useCancelBooking();
+  const initiateMutation = useInitiatePayment();
+  const [payingId, setPayingId] = useState<string | null>(null);
+
+  const handlePayNow = (bookingId: string) => {
+    setPayingId(bookingId);
+    initiateMutation.mutate(bookingId, {
+      onSuccess: ({ gatewayUrl }) => {
+        window.location.assign(gatewayUrl);
+      },
+      onError: (err) => {
+        setPayingId(null);
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Could not start payment checkout.",
+        );
+      },
+    });
+  };
 
   const bookings = data?.data ?? [];
   const meta = data?.meta;
@@ -156,6 +185,15 @@ export default function PlayerBookingsPage() {
             const canCancel =
               booking.status === "PENDING_APPROVAL" ||
               booking.status === "APPROVED";
+            const canPayStatus =
+              booking.status === "APPROVED" &&
+              (booking.paymentStatus === "UNPAID" ||
+                booking.paymentStatus === "FAILED");
+            const isHoldExpired =
+              formatHoldRemaining(booking.holdExpiresAt) === "Expired";
+            const isPayingThis =
+              payingId === booking.id && initiateMutation.isPending;
+            const canDownloadInvoice = booking.paymentStatus === "PAID";
 
             return (
               <BookingCard
@@ -163,17 +201,62 @@ export default function PlayerBookingsPage() {
                 booking={booking}
                 viewer="PLAYER"
                 actions={
-                  canCancel ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCancelTarget(booking)}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <XCircle className="size-3.5" />
-                      Cancel booking
-                    </Button>
+                  canCancel || canPayStatus || canDownloadInvoice ? (
+                    <>
+                      {canPayStatus ? (
+                        isHoldExpired ? (
+                          <span className="text-xs font-medium text-destructive">
+                            Payment window expired
+                          </span>
+                        ) : (
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={initiateMutation.isPending}
+                            onClick={() => handlePayNow(booking.id)}
+                          >
+                            {isPayingThis ? (
+                              <>
+                                <Loader2 className="size-3.5 animate-spin" />
+                                Redirecting...
+                              </>
+                            ) : (
+                              <>
+                                <CreditCard className="size-3.5" />
+                                Pay now
+                              </>
+                            )}
+                          </Button>
+                        )
+                      ) : null}
+
+                      {canDownloadInvoice ? (
+                        <a
+                          href={getInvoiceDownloadUrl(booking.id)}
+                          className={cn(
+                            buttonVariants({ variant: "outline", size: "sm" }),
+                            "gap-1.5",
+                          )}
+                        >
+                          <Download className="size-3.5" />
+                          Download invoice
+                        </a>
+                      ) : null}
+
+                      {canCancel ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={initiateMutation.isPending}
+                          onClick={() => setCancelTarget(booking)}
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <XCircle className="size-3.5" />
+                          Cancel booking
+                        </Button>
+                      ) : null}
+                    </>
                   ) : undefined
                 }
               />

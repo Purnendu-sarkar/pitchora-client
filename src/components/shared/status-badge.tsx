@@ -1,9 +1,14 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { BookingStatus, PaymentStatus } from "@/types/booking";
+import type { PaymentAttemptStatus } from "@/types/payment";
 import type { TurfStatus } from "@/types/turf";
 
-export type AnyStatus = TurfStatus | BookingStatus | PaymentStatus;
+export type AnyStatus =
+  | TurfStatus
+  | BookingStatus
+  | PaymentStatus
+  | PaymentAttemptStatus;
 
 type StatusTone = "amber" | "green" | "blue" | "red" | "neutral";
 
@@ -23,8 +28,10 @@ const TONE_CLASSES: Record<StatusTone, string> = {
 const STATUS_CONFIG: Record<AnyStatus, StatusConfig> = {
   PENDING: { label: "Pending", tone: "amber" },
   PENDING_APPROVAL: { label: "Pending Approval", tone: "amber" },
+  INITIATED: { label: "Initiated", tone: "amber" },
   APPROVED: { label: "Approved", tone: "green" },
   CONFIRMED: { label: "Confirmed", tone: "green" },
+  SUCCESS: { label: "Success", tone: "green" },
   COMPLETED: { label: "Completed", tone: "blue" },
   REJECTED: { label: "Rejected", tone: "red" },
   SUSPENDED: { label: "Suspended", tone: "neutral" },
