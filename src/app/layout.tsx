@@ -11,9 +11,36 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL || "https://pitchora-client.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Pitchora — Smart Turf Booking",
+  metadataBase: new URL(appUrl),
+  applicationName: "Pitchora",
+  title: {
+    default: "Pitchora — Smart Turf Booking",
+    template: "%s | Pitchora",
+  },
   description: "Find your turf. Book your hour. Play your game.",
+  keywords: [
+    "Pitchora",
+    "turf booking",
+    "sports venue booking",
+    "Dhaka turf",
+    "futsal booking",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "Pitchora",
+    title: "Pitchora — Smart Turf Booking",
+    description: "Find your turf. Book your hour. Play your game.",
+    url: appUrl,
+  },
+  twitter: {
+    card: "summary",
+    title: "Pitchora — Smart Turf Booking",
+    description: "Find your turf. Book your hour. Play your game.",
+  },
 };
 
 export default function RootLayout({

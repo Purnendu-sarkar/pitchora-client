@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   MapPin,
   ShieldCheck,
-  Star,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -31,7 +30,6 @@ export const DASHBOARD_MENU_BY_ROLE: Record<Role, DashboardMenuItem[]> = {
     },
     { label: "Payments", href: "/dashboard/player/payments", icon: CreditCard },
     { label: "Wishlist", href: "/dashboard/player/wishlist", icon: Heart },
-    { label: "Reviews", href: "/dashboard/player/reviews", icon: Star },
     {
       label: "Notifications",
       href: "/dashboard/player/notifications",
