@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import type { UserStatus } from "@/types/auth";
 import type { BookingStatus, PaymentStatus } from "@/types/booking";
 import type { PaymentAttemptStatus } from "@/types/payment";
 import type { TurfStatus } from "@/types/turf";
@@ -8,7 +9,8 @@ export type AnyStatus =
   | TurfStatus
   | BookingStatus
   | PaymentStatus
-  | PaymentAttemptStatus;
+  | PaymentAttemptStatus
+  | UserStatus;
 
 type StatusTone = "amber" | "green" | "blue" | "red" | "neutral";
 
@@ -41,7 +43,27 @@ const STATUS_CONFIG: Record<AnyStatus, StatusConfig> = {
   PAID: { label: "Paid", tone: "green" },
   FAILED: { label: "Failed", tone: "red" },
   REFUNDED: { label: "Refunded", tone: "blue" },
+  ACTIVE: { label: "Active", tone: "green" },
+  BLOCKED: { label: "Blocked", tone: "red" },
 };
+
+export const STATUS_BAR_CLASSES: Record<StatusTone, string> = {
+  amber: "bg-amber-500",
+  green: "bg-primary",
+  blue: "bg-sky-500",
+  red: "bg-destructive",
+  neutral: "bg-muted-foreground/60",
+};
+
+export function getStatusMeta(status: AnyStatus): StatusConfig & {
+  barClass: string;
+} {
+  const config = STATUS_CONFIG[status];
+  return {
+    ...config,
+    barClass: STATUS_BAR_CLASSES[config.tone],
+  };
+}
 
 export function StatusBadge({
   status,

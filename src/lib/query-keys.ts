@@ -1,4 +1,5 @@
 import type { MyBookingsQuery, OwnerBookingsQuery } from "@/types/booking";
+import type { AdminBookingsQuery, AdminUsersQuery } from "@/types/dashboard";
 import type { AdminPaymentsQuery, PaymentsListQuery } from "@/types/payment";
 import type {
   AdminTurfsQuery,
@@ -41,6 +42,9 @@ export const queryKeys = {
     ownerLists: () => [...queryKeys.bookings.all, "owner"] as const,
     owner: (params: OwnerBookingsQuery) =>
       [...queryKeys.bookings.ownerLists(), params] as const,
+    adminLists: () => [...queryKeys.bookings.all, "admin"] as const,
+    adminList: (params: AdminBookingsQuery) =>
+      [...queryKeys.bookings.adminLists(), params] as const,
     detail: (id: string) => [...queryKeys.bookings.all, "detail", id] as const,
   },
   payments: {
@@ -54,5 +58,17 @@ export const queryKeys = {
     adminLists: () => [...queryKeys.payments.all, "admin"] as const,
     adminList: (params: AdminPaymentsQuery) =>
       [...queryKeys.payments.adminLists(), params] as const,
+  },
+  dashboard: {
+    all: ["dashboard"] as const,
+    player: () => [...queryKeys.dashboard.all, "player"] as const,
+    owner: () => [...queryKeys.dashboard.all, "owner"] as const,
+    admin: () => [...queryKeys.dashboard.all, "admin"] as const,
+  },
+  adminUsers: {
+    all: ["admin-users"] as const,
+    lists: () => [...queryKeys.adminUsers.all, "list"] as const,
+    list: (params: AdminUsersQuery) =>
+      [...queryKeys.adminUsers.lists(), params] as const,
   },
 } as const;

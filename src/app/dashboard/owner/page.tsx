@@ -1,5 +1,5 @@
-import { RoleOverview } from "@/components/dashboard/role-overview";
+import { OwnerOverview } from "@/components/dashboard/owner-overview";
 
 export default function OwnerDashboardPage() {
-  return <RoleOverview role="TURF_OWNER" />;
+  return <OwnerOverview />;
 }
