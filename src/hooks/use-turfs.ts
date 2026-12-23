@@ -83,6 +83,9 @@ export function useCreateTurf() {
     mutationFn: (payload: CreateTurfPayload) => turfApi.createTurf(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.turfs.all });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.notifications.all,
+      });
     },
   });
 }
@@ -95,6 +98,9 @@ export function useUpdateTurf(id: string) {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.turfs.mineDetail(id), updated);
       void queryClient.invalidateQueries({ queryKey: queryKeys.turfs.all });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.notifications.all,
+      });
     },
   });
 }
@@ -147,6 +153,9 @@ export function useModerateTurf() {
     }) => turfApi.moderateTurf(id, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.turfs.all });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.notifications.all,
+      });
     },
   });
 }

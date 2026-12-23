@@ -6,6 +6,7 @@ import {
   CreditCard,
   Download,
   Loader2,
+  Star,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -194,6 +195,8 @@ export default function PlayerBookingsPage() {
             const isPayingThis =
               payingId === booking.id && initiateMutation.isPending;
             const canDownloadInvoice = booking.paymentStatus === "PAID";
+            const canWriteReview =
+              booking.status === "COMPLETED" && !booking.hasReview;
 
             return (
               <BookingCard
@@ -201,7 +204,10 @@ export default function PlayerBookingsPage() {
                 booking={booking}
                 viewer="PLAYER"
                 actions={
-                  canCancel || canPayStatus || canDownloadInvoice ? (
+                  canCancel ||
+                  canPayStatus ||
+                  canDownloadInvoice ||
+                  canWriteReview ? (
                     <>
                       {canPayStatus ? (
                         isHoldExpired ? (
@@ -241,6 +247,19 @@ export default function PlayerBookingsPage() {
                           <Download className="size-3.5" />
                           Download invoice
                         </a>
+                      ) : null}
+
+                      {canWriteReview ? (
+                        <Link
+                          href={`/turfs/${booking.turf.slug}#reviews`}
+                          className={cn(
+                            buttonVariants({ variant: "outline", size: "sm" }),
+                            "gap-1.5 border-primary/30 text-primary hover:bg-primary/10 hover:text-primary",
+                          )}
+                        >
+                          <Star className="size-3.5" />
+                          Write a review
+                        </Link>
                       ) : null}
 
                       {canCancel ? (

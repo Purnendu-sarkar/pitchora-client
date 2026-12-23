@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { NotificationBell } from "@/components/notification/notification-bell";
 import { Container } from "@/components/shared/container";
 import { LoadingState } from "@/components/shared/loading-state";
 import { Logo } from "@/components/shared/logo";
@@ -165,7 +166,10 @@ export function DashboardShell({ allowedRole, children }: DashboardShellProps) {
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
-  const pageTitle = activeItem?.label ?? `${roleLabel(user.role)} Dashboard`;
+  const pageTitle =
+    pathname === "/dashboard/notifications"
+      ? "Notifications"
+      : activeItem?.label ?? `${roleLabel(user.role)} Dashboard`;
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -225,9 +229,12 @@ export function DashboardShell({ allowedRole, children }: DashboardShellProps) {
             </h1>
           </div>
 
-          <Badge className="bg-primary/10 text-primary border border-primary/20">
-            {roleLabel(user.role)}
-          </Badge>
+          <div className="flex items-center gap-2.5">
+            <NotificationBell />
+            <Badge className="bg-primary/10 text-primary border border-primary/20">
+              {roleLabel(user.role)}
+            </Badge>
+          </div>
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">

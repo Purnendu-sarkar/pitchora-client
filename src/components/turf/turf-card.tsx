@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { Clock, MapPin, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { TurfPlaceholder } from "@/components/turf/turf-placeholder";
+import { WishlistHeartButton } from "@/components/wishlist/wishlist-heart-button";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -13,7 +15,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatHourRange, formatTaka } from "@/lib/format";
 import { SPORT_TYPE_LABELS, type Turf } from "@/types/turf";
 
-export function TurfCard({ turf }: { turf: Turf }) {
+export function TurfCard({
+  turf,
+  footerAction,
+}: {
+  turf: Turf;
+  footerAction?: ReactNode;
+}) {
   const coverImage = turf.images[0];
 
   return (
@@ -38,6 +46,13 @@ export function TurfCard({ turf }: { turf: Turf }) {
           <Badge className="absolute top-3 left-3 bg-surface-deep/90 text-surface-deep-foreground border border-white/15">
             {SPORT_TYPE_LABELS[turf.sportType]}
           </Badge>
+
+          <WishlistHeartButton
+            turfId={turf.id}
+            turfName={turf.name}
+            variant="card"
+            className="absolute top-3 right-3 z-10"
+          />
         </div>
 
         <CardHeader className="space-y-1.5 px-4 pt-4 pb-2">
@@ -89,9 +104,11 @@ export function TurfCard({ turf }: { turf: Turf }) {
             </span>
             <span className="text-xs text-muted-foreground">/hour</span>
           </div>
-          <span className="text-xs font-semibold text-primary group-hover:underline">
-            View details
-          </span>
+          {footerAction ?? (
+            <span className="text-xs font-semibold text-primary group-hover:underline">
+              View details
+            </span>
+          )}
         </CardFooter>
       </Card>
     </Link>

@@ -4,10 +4,12 @@ import { ArrowLeft, Check, Clock, MapPin, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { TurfReviewsSection } from "@/components/review/turf-reviews-section";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { TurfBookingPanel } from "@/components/turf/turf-booking-panel";
 import { TurfPlaceholder } from "@/components/turf/turf-placeholder";
+import { WishlistHeartButton } from "@/components/wishlist/wishlist-heart-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -169,9 +171,16 @@ export function TurfDetailView({ slug }: { slug: string }) {
               </span>
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {turf.name}
-            </h1>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                {turf.name}
+              </h1>
+              <WishlistHeartButton
+                turfId={turf.id}
+                turfName={turf.name}
+                variant="detail"
+              />
+            </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
@@ -248,6 +257,10 @@ export function TurfDetailView({ slug }: { slug: string }) {
           <TurfBookingPanel turf={turf} />
         </div>
       </div>
+
+      <Separator />
+
+      <TurfReviewsSection turfSlug={turf.slug} />
     </div>
   );
 }

@@ -72,6 +72,7 @@ export interface Booking {
   cancelReason: string | null;
   createdAt: string;
   updatedAt: string;
+  hasReview: boolean;
   turf: BookingTurfSummary;
   player: BookingPlayerSummary;
 }
