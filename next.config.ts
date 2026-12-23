@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+      },
+    ],
+  },
   async rewrites() {
     // Proxy API traffic through the frontend origin so the browser only talks
     // to one origin, keeping auth cookies first-party across private routes.
