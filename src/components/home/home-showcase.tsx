@@ -280,7 +280,7 @@ export function HomeShowcase() {
       <section className="border-b border-border bg-cream/80 py-5">
         <Container className="flex flex-col items-center justify-between gap-3 text-xs sm:flex-row">
           <span className="font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            Serving players across Dhaka
+            Serving players across Bangladesh
           </span>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-serif text-sm font-medium text-primary">
             {DHAKA_TRUST_AREAS.map((area) => (

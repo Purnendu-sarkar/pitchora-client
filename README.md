@@ -86,15 +86,15 @@ Pitchora solves this with a role-separated platform that provides:
 
 ## Demo Accounts
 
-All three demo roles are pre-seeded for testing (no self-registration is permitted for `ADMIN`):
+All three hero demo roles are pre-seeded for testing (no self-registration is permitted for `ADMIN`):
 
-| Role         | Email                 | Password     |
-| ------------ | --------------------- | ------------ |
-| `ADMIN`      | `admin@pitchora.com`  | `Admin@123`  |
-| `TURF_OWNER` | `owner@pitchora.com`  | `Owner@123`  |
-| `PLAYER`     | `player@pitchora.com` | `Player@123` |
+| Role         | Email                              | Password        |
+| ------------ | ---------------------------------- | --------------- |
+| `ADMIN`      | `dsr102.purnendu@gmail.com`        | `HeroAdmin@123` |
+| `TURF_OWNER` | `hellopurnendusarkar590@gmail.com` | `HeroOwner@123` |
+| `PLAYER`     | `saikat21112@gmail.com`            | `HeroPlayer@123`|
 
-*(Additional demo accounts seeded for realistic multi-user admin and turf data: `farhan@pitchora.com`, `sadia@pitchora.com`, `tanvir@pitchora.com` with `Player@123`, and `rafiq.owner@pitchora.com` with `Owner@123`.)*
+*(Additional realistic Bangladeshi player and owner accounts are also seeded across Dhaka venues—e.g., `player@pitchora.com` / `Player@123`, `owner@pitchora.com` / `Owner@123`, and `admin@pitchora.com` / `Admin@123`.)*
 
 ---
 

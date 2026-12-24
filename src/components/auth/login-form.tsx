@@ -42,9 +42,17 @@ const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
 };
 
 const DEMO_ACCOUNTS = [
-  { label: "Player", email: "player@pitchora.com", password: "Player@123" },
-  { label: "Owner", email: "owner@pitchora.com", password: "Owner@123" },
-  { label: "Admin", email: "admin@pitchora.com", password: "Admin@123" },
+  { label: "Player", email: "saikat21112@gmail.com", password: "HeroPlayer@123" },
+  {
+    label: "Owner",
+    email: "hellopurnendusarkar590@gmail.com",
+    password: "HeroOwner@123",
+  },
+  {
+    label: "Admin",
+    email: "dsr102.purnendu@gmail.com",
+    password: "HeroAdmin@123",
+  },
 ] as const;
 
 export function LoginForm() {
