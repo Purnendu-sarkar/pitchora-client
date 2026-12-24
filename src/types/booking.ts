@@ -38,6 +38,10 @@ export interface BookingTurfSummary {
   address: string;
   sportType: SportType;
   ownerId: string;
+  images?: Array<{
+    id: string;
+    url: string;
+  }>;
   owner: {
     id: string;
     name: string;

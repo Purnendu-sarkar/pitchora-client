@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Container } from "@/components/shared/container";
 import { Logo } from "@/components/shared/logo";
+import { ScrollToTopButton } from "@/components/shared/scroll-to-top-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth, useLogout } from "@/hooks/use-auth";
 import { roleHomePath } from "@/types/auth";
@@ -119,6 +120,7 @@ export function SiteFooter() {
           <span>Dhaka, Bangladesh</span>
         </div>
       </Container>
+      <ScrollToTopButton />
     </footer>
   );
 }

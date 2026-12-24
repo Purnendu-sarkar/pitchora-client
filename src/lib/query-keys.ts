@@ -73,6 +73,7 @@ export const queryKeys = {
     lists: () => [...queryKeys.adminUsers.all, "list"] as const,
     list: (params: AdminUsersQuery) =>
       [...queryKeys.adminUsers.lists(), params] as const,
+    detail: (id: string) => [...queryKeys.adminUsers.all, "detail", id] as const,
   },
   reviews: {
     all: ["reviews"] as const,

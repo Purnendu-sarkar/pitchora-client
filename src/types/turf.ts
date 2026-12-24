@@ -12,6 +12,7 @@ export interface TurfOwnerSummary {
   id: string;
   name: string;
   avatarUrl: string | null;
+  email?: string;
 }
 
 export interface Turf {
@@ -32,6 +33,7 @@ export interface Turf {
   rejectionReason: string | null;
   images: TurfImage[];
   owner: TurfOwnerSummary;
+  bookingCount?: number;
   avgRating: number | null;
   reviewCount: number;
   createdAt: string;

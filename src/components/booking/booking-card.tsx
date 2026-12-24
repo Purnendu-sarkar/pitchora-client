@@ -1,7 +1,9 @@
 import { Calendar, Clock, MapPin, Phone, User } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { TurfPlaceholder } from "@/components/turf/turf-placeholder";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -49,31 +51,54 @@ export function BookingCard({
     >
       <CardContent className="space-y-4 p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/turfs/${booking.turf.slug}`}
-                className="font-serif text-lg font-semibold text-primary hover:underline"
-              >
-                {booking.turf.name}
-              </Link>
-              <Badge
-                variant="secondary"
-                className="rounded-full bg-secondary text-[11px] font-semibold text-primary"
-              >
-                {SPORT_TYPE_LABELS[booking.turf.sportType]}
-              </Badge>
-            </div>
+          <div className="flex min-w-0 items-start gap-3.5">
+            <Link
+              href={`/turfs/${booking.turf.slug}`}
+              className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-muted sm:h-20 sm:w-28"
+            >
+              {booking.turf.images?.[0] ? (
+                <Image
+                  src={booking.turf.images[0].url}
+                  alt={booking.turf.name}
+                  fill
+                  sizes="(max-width: 640px) 80px, 112px"
+                  className="object-cover"
+                />
+              ) : (
+                <TurfPlaceholder
+                  name={booking.turf.name}
+                  sportType={booking.turf.sportType}
+                  compact
+                />
+              )}
+            </Link>
 
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="size-3.5 shrink-0 text-olive" />
-              <span>
-                {booking.turf.area} · {booking.turf.address}
-              </span>
-            </p>
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/turfs/${booking.turf.slug}`}
+                  className="font-serif text-lg font-semibold text-primary hover:underline"
+                >
+                  {booking.turf.name}
+                </Link>
+                <Badge
+                  variant="secondary"
+                  className="rounded-full bg-secondary text-[11px] font-semibold text-primary"
+                >
+                  {SPORT_TYPE_LABELS[booking.turf.sportType]}
+                </Badge>
+              </div>
+
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="size-3.5 shrink-0 text-olive" />
+                <span className="truncate">
+                  {booking.turf.area} · {booking.turf.address}
+                </span>
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <StatusBadge status={booking.status} />
             <StatusBadge status={booking.paymentStatus} />
           </div>

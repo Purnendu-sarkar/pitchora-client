@@ -154,14 +154,6 @@ export function HomeShowcase() {
           className="diagonal-sweep-sage pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] bg-secondary/80 lg:block"
         />
 
-        {/* Vertical accent text */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none fixed top-1/2 right-3 z-20 hidden -translate-y-1/2 rotate-90 text-[10px] font-semibold uppercase tracking-[0.28em] text-muted-foreground/55 xl:block"
-        >
-          PLAY MORE · WORRY LESS
-        </span>
-
         <Container className="relative py-12 sm:py-16 lg:py-20">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Left copy */}

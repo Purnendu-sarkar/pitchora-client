@@ -3,6 +3,7 @@ import type { Role, User, UserStatus } from "@/types/auth";
 import type { Booking } from "@/types/booking";
 import type {
   AdminBookingsQuery,
+  AdminUserDetailsResult,
   AdminUsersQuery,
   AdminUsersResult,
 } from "@/types/dashboard";
@@ -26,6 +27,13 @@ export const adminApi = {
   getUsers: async (params: AdminUsersQuery = {}): Promise<AdminUsersResult> => {
     const response = await apiClient.get<ApiResponse<AdminUsersResult>>(
       `/admin/users${buildQueryString({ ...params })}`,
+    );
+    return response.data;
+  },
+
+  getUserDetails: async (id: string): Promise<AdminUserDetailsResult> => {
+    const response = await apiClient.get<ApiResponse<AdminUserDetailsResult>>(
+      `/admin/users/${encodeURIComponent(id)}/details`,
     );
     return response.data;
   },

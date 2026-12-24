@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Loader2, Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormField } from "@/components/shared/form-field";
@@ -85,8 +85,10 @@ interface TurfFormProps {
   initialData?: Turf;
   submitLabel: string;
   isSubmitting: boolean;
+  submittingLabel?: string;
   disabled?: boolean;
   serverError?: unknown;
+  children?: ReactNode;
   onSubmit: (payload: CreateTurfPayload) => void;
 }
 
@@ -107,8 +109,10 @@ export function TurfForm({
   initialData,
   submitLabel,
   isSubmitting,
+  submittingLabel = "Saving...",
   disabled = false,
   serverError,
+  children,
   onSubmit,
 }: TurfFormProps) {
   const [amenityInput, setAmenityInput] = useState("");
@@ -440,17 +444,19 @@ export function TurfForm({
         ) : null}
       </div>
 
+      {children}
+
       <div className="flex justify-end pt-2">
         <Button
           type="submit"
           size="lg"
           disabled={isDisabled}
-          className="h-10 px-6 font-semibold"
+          className="h-10 rounded-xl px-6 font-semibold"
         >
           {isSubmitting ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              Saving...
+              {submittingLabel}
             </>
           ) : (
             submitLabel

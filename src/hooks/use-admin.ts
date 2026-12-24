@@ -19,6 +19,14 @@ export function useAdminUsers(params: AdminUsersQuery = {}) {
   });
 }
 
+export function useAdminUserDetails(userId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.adminUsers.detail(userId ?? ""),
+    queryFn: () => adminApi.getUserDetails(userId!),
+    enabled: Boolean(userId),
+  });
+}
+
 export function useUpdateUserRole() {
   const queryClient = useQueryClient();
 

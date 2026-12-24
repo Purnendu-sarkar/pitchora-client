@@ -15,12 +15,11 @@ import {
 } from "@/components/ui/card";
 import { useDeleteTurfImage, useUploadTurfImages } from "@/hooks/use-turfs";
 import { ApiError } from "@/lib/api-client";
+import {
+  MAX_IMAGES_PER_TURF,
+  validateTurfImageBatch,
+} from "@/lib/turf-image-validation";
 import type { Turf } from "@/types/turf";
-
-const MAX_IMAGES_PER_TURF = 8;
-const MAX_FILES_PER_BATCH = 5;
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export function TurfImageManager({ turf }: { turf: Turf }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -43,29 +42,10 @@ export function TurfImageManager({ turf }: { turf: Turf }) {
     event.target.value = "";
     setClientError(null);
 
-    if (files.length > MAX_FILES_PER_BATCH) {
-      setClientError(
-        `You can upload at most ${MAX_FILES_PER_BATCH} images at a time.`,
-      );
+    const validationError = validateTurfImageBatch(files, turf.images.length);
+    if (validationError) {
+      setClientError(validationError);
       return;
-    }
-
-    if (turf.images.length + files.length > MAX_IMAGES_PER_TURF) {
-      setClientError(
-        `A turf can have at most ${MAX_IMAGES_PER_TURF} images (${remainingSlots} slots remaining).`,
-      );
-      return;
-    }
-
-    for (const file of files) {
-      if (!ALLOWED_TYPES.has(file.type)) {
-        setClientError("Only JPEG, PNG, and WebP images are allowed.");
-        return;
-      }
-      if (file.size > MAX_FILE_BYTES) {
-        setClientError(`"${file.name}" exceeds the 5 MB file limit.`);
-        return;
-      }
     }
 
     uploadMutation.mutate(files, {

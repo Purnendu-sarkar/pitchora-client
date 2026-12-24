@@ -12,7 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   BookingCard,
@@ -83,7 +83,27 @@ export default function PlayerBookingsPage() {
     });
   };
 
-  const bookings = data?.data ?? [];
+  const rawBookings = data?.data;
+  const bookings = useMemo(() => {
+    const list = [...(rawBookings ?? [])];
+    const priority = (status: BookingStatus) => {
+      if (status === "APPROVED") return 0;
+      if (status === "PENDING_APPROVAL") return 1;
+      if (status === "CONFIRMED") return 2;
+      if (status === "COMPLETED") return 3;
+      return 4;
+    };
+    list.sort((a, b) => {
+      const pa = priority(a.status);
+      const pb = priority(b.status);
+      if (pa !== pb) return pa - pb;
+      if (pa <= 2) {
+        return a.bookingDate.localeCompare(b.bookingDate) || a.startHour - b.startHour;
+      }
+      return b.bookingDate.localeCompare(a.bookingDate) || b.startHour - a.startHour;
+    });
+    return list;
+  }, [rawBookings]);
   const meta = data?.meta;
 
   const handleConfirmCancel = () => {

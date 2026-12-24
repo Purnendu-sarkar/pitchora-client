@@ -3,6 +3,7 @@
 import {
   Ban,
   CheckCircle2,
+  Eye,
   Loader2,
   Search,
   Shield,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { AdminUserDetailsDialog } from "@/components/admin/admin-user-details-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
   DataTable,
@@ -75,6 +77,7 @@ export default function AdminUsersPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
 
+  const [detailTarget, setDetailTarget] = useState<User | null>(null);
   const [roleTarget, setRoleTarget] = useState<User | null>(null);
   const [nextRole, setNextRole] = useState<Role>("PLAYER");
   const [statusTarget, setStatusTarget] = useState<User | null>(null);
@@ -161,7 +164,11 @@ export default function AdminUsersPage() {
         sortValue: (row) => row.name.toLowerCase(),
         cellClassName: "min-w-56 whitespace-normal",
         cell: (user) => (
-          <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setDetailTarget(user)}
+            className="group flex w-full items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+          >
             <Avatar size="default">
               {user.avatarUrl ? (
                 <AvatarImage src={user.avatarUrl} alt={user.name} />
@@ -169,14 +176,14 @@ export default function AdminUsersPage() {
               <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="truncate font-medium text-foreground">
+              <p className="truncate font-medium text-foreground group-hover:text-primary group-hover:underline">
                 {user.name}
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 {user.email}
               </p>
             </div>
-          </div>
+          </button>
         ),
       },
       {
@@ -212,6 +219,15 @@ export default function AdminUsersPage() {
         cellClassName: "text-right",
         cell: (user) => (
           <div className="inline-flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() => setDetailTarget(user)}
+            >
+              <Eye className="size-3" />
+              View details
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -466,6 +482,12 @@ export default function AdminUsersPage() {
         variant={statusTarget?.status === "ACTIVE" ? "destructive" : "default"}
         isPending={statusMutation.isPending}
         onConfirm={handleStatusConfirm}
+      />
+      <AdminUserDetailsDialog
+        user={detailTarget}
+        onOpenChange={(open) => {
+          if (!open) setDetailTarget(null);
+        }}
       />
     </div>
   );

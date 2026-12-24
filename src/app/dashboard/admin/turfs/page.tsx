@@ -3,6 +3,7 @@
 import {
   Ban,
   CheckCircle2,
+  Eye,
   Loader2,
   RotateCcw,
   Search,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { AdminTurfDetailsDialog } from "@/components/admin/admin-turf-details-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -76,6 +78,7 @@ export default function AdminTurfsPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
 
+  const [detailTarget, setDetailTarget] = useState<Turf | null>(null);
   const [rejectTarget, setRejectTarget] = useState<Turf | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejectionError, setRejectionError] = useState<string | null>(null);
@@ -108,6 +111,7 @@ export default function AdminTurfsPage() {
       { id: turf.id, payload: { status: "APPROVED" } },
       {
         onSuccess: (result) => {
+          setDetailTarget(null);
           toast.success(result.message);
         },
         onError: (err) => {
@@ -141,6 +145,7 @@ export default function AdminTurfsPage() {
       {
         onSuccess: (result) => {
           setRejectTarget(null);
+          setDetailTarget(null);
           setRejectionReason("");
           toast.success(result.message);
         },
@@ -162,6 +167,7 @@ export default function AdminTurfsPage() {
       {
         onSuccess: (result) => {
           setSuspendTarget(null);
+          setDetailTarget(null);
           toast.success(result.message);
         },
         onError: (err) => {
@@ -273,9 +279,13 @@ export default function AdminTurfsPage() {
                   <TableRow key={turf.id}>
                     <TableCell className="whitespace-normal">
                       <div className="space-y-0.5">
-                        <p className="font-medium text-foreground">
+                        <button
+                          type="button"
+                          onClick={() => setDetailTarget(turf)}
+                          className="text-left font-medium text-foreground hover:text-primary hover:underline"
+                        >
                           {turf.name}
-                        </p>
+                        </button>
                         <p className="text-xs text-muted-foreground">
                           {SPORT_TYPE_LABELS[turf.sportType]}
                         </p>
@@ -299,6 +309,16 @@ export default function AdminTurfsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="inline-flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          onClick={() => setDetailTarget(turf)}
+                          className="rounded-xl"
+                        >
+                          <Eye className="size-3" />
+                          View details
+                        </Button>
                         {turf.status !== "APPROVED" ? (
                           <Button
                             type="button"
@@ -377,6 +397,16 @@ export default function AdminTurfsPage() {
                   ) : null}
 
                   <div className="flex flex-wrap gap-2 border-t border-border/70 pt-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setDetailTarget(turf)}
+                      className="flex-1 gap-1.5 rounded-xl"
+                    >
+                      <Eye className="size-3.5" />
+                      View details
+                    </Button>
                     {turf.status !== "APPROVED" ? (
                       <Button
                         type="button"
@@ -513,6 +543,22 @@ export default function AdminTurfsPage() {
         confirmLabel="Suspend turf"
         isPending={moderateMutation.isPending}
         onConfirm={handleSuspendConfirm}
+      />
+      <AdminTurfDetailsDialog
+        turf={detailTarget}
+        isModerating={moderateMutation.isPending}
+        onOpenChange={(open) => {
+          if (!open && !moderateMutation.isPending) setDetailTarget(null);
+        }}
+        onApprove={handleApprove}
+        onReject={(turf) => {
+          setDetailTarget(null);
+          openRejectDialog(turf);
+        }}
+        onSuspend={(turf) => {
+          setDetailTarget(null);
+          setSuspendTarget(turf);
+        }}
       />
     </div>
   );
