@@ -46,11 +46,17 @@ export function SiteFooter() {
                   How it works
                 </Link>
               </li>
-              <li>
-                <Link href="/owners" className="hover:text-lime">
-                  For venue owners
-                </Link>
-              </li>
+              {isLoading ? (
+                <li>
+                  <Skeleton className="h-4 w-28 bg-white/15" />
+                </li>
+              ) : !user || user.role === "TURF_OWNER" ? (
+                <li>
+                  <Link href="/owners" className="hover:text-lime">
+                    For venue owners
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
 

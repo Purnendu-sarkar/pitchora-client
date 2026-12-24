@@ -36,11 +36,12 @@ import { useAuth, useLogout } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { roleHomePath, roleLabel } from "@/types/auth";
 
-const PUBLIC_NAV = [
+const BASE_PUBLIC_NAV = [
   { label: "Explore", href: "/turfs" },
   { label: "How it works", href: "/how-it-works" },
-  { label: "For venue owners", href: "/owners" },
 ] as const;
+
+const OWNERS_NAV_ITEM = { label: "For venue owners", href: "/owners" } as const;
 
 function getInitials(name: string): string {
   return name
@@ -57,6 +58,11 @@ export function SiteHeader() {
   const router = useRouter();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const showOwnersLink = !isLoading && (!user || user.role === "TURF_OWNER");
+  const navItems = showOwnersLink
+    ? [...BASE_PUBLIC_NAV, OWNERS_NAV_ITEM]
+    : [...BASE_PUBLIC_NAV];
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
@@ -82,7 +88,7 @@ export function SiteHeader() {
                 <Logo />
               </SheetHeader>
               <nav className="flex flex-col gap-1 p-4">
-                {PUBLIC_NAV.map((item) => {
+                {navItems.map((item) => {
                   const active =
                     pathname === item.href ||
                     pathname.startsWith(`${item.href}/`);
@@ -102,6 +108,9 @@ export function SiteHeader() {
                     </Link>
                   );
                 })}
+                {isLoading ? (
+                  <Skeleton className="h-9 w-full rounded-xl" />
+                ) : null}
                 {isLoading ? (
                   <div className="mt-4 space-y-2 border-t border-border pt-4">
                     <Skeleton className="h-10 w-full rounded-xl" />
@@ -167,7 +176,7 @@ export function SiteHeader() {
           aria-label="Primary"
           className="hidden items-center gap-7 text-sm font-medium md:flex"
         >
-          {PUBLIC_NAV.map((item) => {
+          {navItems.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
@@ -185,6 +194,7 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          {isLoading ? <Skeleton className="h-4 w-28 rounded" /> : null}
         </nav>
 
         <div className="flex items-center gap-2.5">
