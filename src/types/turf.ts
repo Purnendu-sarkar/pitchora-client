@@ -98,7 +98,7 @@ export interface ModerateTurfPayload {
   rejectionReason?: string;
 }
 
-// Static list matching the seeded Dhaka areas until a dedicated areas endpoint exists
+// Seeded Dhaka areas plus nationwide Bangladesh districts shown in the home ticker
 export const DHAKA_AREAS = [
   "Mirpur",
   "Uttara",
@@ -108,6 +108,64 @@ export const DHAKA_AREAS = [
   "Badda",
   "Banani",
   "Jatrabari",
+] as const;
+
+export const BANGLADESH_DISTRICTS = [
+  "Dhaka",
+  "Chattogram",
+  "Sylhet",
+  "Gazipur",
+  "Narayanganj",
+  "Khulna",
+  "Rajshahi",
+  "Cox's Bazar",
+  "Cumilla",
+  "Mymensingh",
+  "Rangpur",
+  "Barishal",
+  "Bogura",
+  "Jashore",
+  "Savar",
+  "Narsingdi",
+  "Tangail",
+  "Feni",
+  "Dinajpur",
+  "Kushtia",
+  "Pabna",
+  "Kishoreganj",
+  "Netrokona",
+  "Jamalpur",
+  "Sherpur",
+  "Manikganj",
+  "Munshiganj",
+  "Faridpur",
+  "Madaripur",
+  "Gopalganj",
+  "Rajbari",
+  "Brahmanbaria",
+  "Chandpur",
+  "Noakhali",
+  "Lakshmipur",
+  "Rangamati",
+  "Bandarban",
+  "Habiganj",
+  "Moulvibazar",
+  "Sunamganj",
+  "Sirajganj",
+  "Natore",
+  "Naogaon",
+  "Satkhira",
+  "Bhola",
+  "Patuakhali",
+] as const;
+
+export const ALL_TURF_LOCATIONS = [
+  ...BANGLADESH_DISTRICTS,
+  ...DHAKA_AREAS,
+  "Gulshan",
+  "Lalmatia",
+  "Khilgaon",
+  "Baridhara",
 ] as const;
 
 export const SPORT_TYPE_LABELS: Record<SportType, string> = {

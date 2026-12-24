@@ -19,7 +19,7 @@ import {
 import { useTurfs } from "@/hooks/use-turfs";
 import { cn } from "@/lib/utils";
 import {
-  DHAKA_AREAS,
+  ALL_TURF_LOCATIONS,
   SPORT_TYPE_LABELS,
   TURF_SORT_LABELS,
   type PublicTurfQuery,
@@ -270,7 +270,7 @@ export function TurfsCatalog() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL_VALUE}>All areas</SelectItem>
-              {DHAKA_AREAS.map((area) => (
+              {ALL_TURF_LOCATIONS.map((area) => (
                 <SelectItem key={area} value={area}>
                   {area}
                 </SelectItem>

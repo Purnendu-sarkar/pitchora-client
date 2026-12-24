@@ -30,21 +30,12 @@ import { useTurfReviews } from "@/hooks/use-reviews";
 import { useTurfs } from "@/hooks/use-turfs";
 import { cn } from "@/lib/utils";
 import { roleHomePath } from "@/types/auth";
-import type { SportType } from "@/types/turf";
+import { BANGLADESH_DISTRICTS, type SportType } from "@/types/turf";
 
 const HERO_IMAGE_URL =
   "https://images.pexels.com/photos/1646735/pexels-photo-1646735.jpeg?auto=compress&cs=tinysrgb&h=650&w=940";
 const HOW_IT_WORKS_IMAGE_URL =
   "https://images.pexels.com/photos/33210166/pexels-photo-33210166.jpeg?auto=compress&cs=tinysrgb&h=650&w=940";
-
-const DHAKA_TRUST_AREAS = [
-  "Mirpur",
-  "Uttara",
-  "Dhanmondi",
-  "Mohammadpur",
-  "Bashundhara R/A",
-  "Badda",
-] as const;
 
 const SPORT_CATEGORIES: Array<{
   sport: SportType;
@@ -276,22 +267,61 @@ export function HomeShowcase() {
         </Container>
       </section>
 
-      {/* TRUST STRIP (Real Dhaka areas served) */}
-      <section className="border-b border-border bg-cream/80 py-5">
-        <Container className="flex flex-col items-center justify-between gap-3 text-xs sm:flex-row">
-          <span className="font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+      {/* TRUST STRIP (Bangladesh District TV-Ticker Marquee) */}
+      <section className="overflow-hidden border-b border-border bg-cream/80 py-4">
+        <Container className="flex flex-col gap-2.5 text-xs sm:flex-row sm:items-center sm:gap-5">
+          <span className="shrink-0 font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             Serving players across Bangladesh
           </span>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-serif text-sm font-medium text-primary">
-            {DHAKA_TRUST_AREAS.map((area) => (
-              <Link
-                key={area}
-                href={`/turfs?area=${encodeURIComponent(area)}`}
-                className="transition-colors hover:text-olive"
+          <div className="ticker-wrap relative min-w-0 flex-1 overflow-hidden py-1">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-cream to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-cream to-transparent"
+            />
+            <div className="animate-district-ticker">
+              <div className="flex shrink-0 items-center gap-6 pr-6 font-serif text-sm font-medium text-primary">
+                {BANGLADESH_DISTRICTS.map((district) => (
+                  <Link
+                    key={district}
+                    href={`/turfs?area=${encodeURIComponent(district)}`}
+                    className="whitespace-nowrap transition-colors hover:text-olive"
+                  >
+                    {district}
+                    <span
+                      aria-hidden="true"
+                      className="ml-6 text-border"
+                    >
+                      ·
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <div
+                aria-hidden="true"
+                className="ticker-duplicate-track flex shrink-0 items-center gap-6 pr-6 font-serif text-sm font-medium text-primary"
               >
-                {area}
-              </Link>
-            ))}
+                {BANGLADESH_DISTRICTS.map((district) => (
+                  <Link
+                    key={`dup-${district}`}
+                    href={`/turfs?area=${encodeURIComponent(district)}`}
+                    tabIndex={-1}
+                    className="whitespace-nowrap transition-colors hover:text-olive"
+                  >
+                    {district}
+                    <span
+                      aria-hidden="true"
+                      className="ml-6 text-border"
+                    >
+                      ·
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </Container>
       </section>
