@@ -24,9 +24,12 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { TurfCard, TurfCardGridSkeleton } from "@/components/turf/turf-card";
 import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/hooks/use-auth";
 import { useTurfReviews } from "@/hooks/use-reviews";
 import { useTurfs } from "@/hooks/use-turfs";
 import { cn } from "@/lib/utils";
+import { roleHomePath } from "@/types/auth";
 import type { SportType } from "@/types/turf";
 
 const HERO_IMAGE_URL =
@@ -97,6 +100,7 @@ const HOW_STEPS = [
 ] as const;
 
 export function HomeShowcase() {
+  const { user, isLoading: authLoading } = useAuth();
   const { data, isPending, isError, error, refetch, isFetching } = useTurfs({
     limit: 50,
     sort: "newest",
@@ -392,15 +396,39 @@ export function HomeShowcase() {
               title="No approved turfs yet"
               description="Approved venues will appear here as soon as owners list them."
               action={
-                <Link
-                  href="/register"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                    "rounded-xl",
-                  )}
-                >
-                  List your turf
-                </Link>
+                authLoading ? (
+                  <Skeleton className="h-9 w-32 rounded-xl" />
+                ) : user ? (
+                  <Link
+                    href={
+                      user.role === "TURF_OWNER"
+                        ? "/dashboard/owner/turfs/new"
+                        : user.role === "ADMIN"
+                          ? "/dashboard/admin/turfs"
+                          : "/turfs"
+                    }
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "rounded-xl",
+                    )}
+                  >
+                    {user.role === "TURF_OWNER"
+                      ? "Add a turf"
+                      : user.role === "ADMIN"
+                        ? "Turf approvals"
+                        : "Browse venues"}
+                  </Link>
+                ) : (
+                  <Link
+                    href="/register"
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "rounded-xl",
+                    )}
+                  >
+                    List your turf
+                  </Link>
+                )
               }
             />
           ) : (
@@ -530,15 +558,29 @@ export function HomeShowcase() {
                 Find your venue
                 <ArrowUpRight className="size-4" />
               </Link>
-              <Link
-                href="/owners"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-11 rounded-xl border-white/25 bg-transparent px-5 font-semibold text-surface-deep-foreground hover:bg-white/10 hover:text-surface-deep-foreground",
-                )}
-              >
-                List your turf
-              </Link>
+              {authLoading ? (
+                <Skeleton className="h-11 w-36 rounded-xl bg-white/15" />
+              ) : user ? (
+                <Link
+                  href={roleHomePath(user.role)}
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "h-11 rounded-xl border-white/25 bg-transparent px-5 font-semibold text-surface-deep-foreground hover:bg-white/10 hover:text-surface-deep-foreground",
+                  )}
+                >
+                  Go to dashboard
+                </Link>
+              ) : (
+                <Link
+                  href="/owners"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "h-11 rounded-xl border-white/25 bg-transparent px-5 font-semibold text-surface-deep-foreground hover:bg-white/10 hover:text-surface-deep-foreground",
+                  )}
+                >
+                  List your turf
+                </Link>
+              )}
             </div>
           </div>
         </Container>

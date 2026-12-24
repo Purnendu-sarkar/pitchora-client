@@ -1,18 +1,18 @@
 import {
-  ArrowUpRight,
   BarChart3,
   CalendarClock,
   CheckCircle2,
   ImagePlus,
   ShieldCheck,
 } from "lucide-react";
-import Link from "next/link";
+import {
+  OwnersBottomCta,
+  OwnersHeroCta,
+} from "@/components/shared/auth-aware-cta";
 import { Container } from "@/components/shared/container";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { SiteHeader } from "@/components/shared/site-header";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 const OWNER_FEATURES = [
   {
@@ -79,27 +79,7 @@ export default function OwnersPage() {
                 approve hourly bookings, and track verified SSLCommerz
                 payments—no spreadsheet juggling.
               </p>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/register?role=TURF_OWNER"
-                  className={cn(
-                    buttonVariants({ size: "lg" }),
-                    "h-11 gap-1.5 rounded-xl bg-lime px-6 font-semibold text-lime-foreground hover:bg-lime/90",
-                  )}
-                >
-                  List your venue
-                  <ArrowUpRight className="size-4" />
-                </Link>
-                <Link
-                  href="/login"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "lg" }),
-                    "h-11 rounded-xl border-white/25 bg-transparent px-5 font-semibold text-surface-deep-foreground hover:bg-white/10 hover:text-surface-deep-foreground",
-                  )}
-                >
-                  Owner sign in
-                </Link>
-              </div>
+              <OwnersHeroCta />
             </div>
 
             {/* Honest owner workspace preview card (zero invented metrics) */}
@@ -188,16 +168,7 @@ export default function OwnersPage() {
                 <span className="italic text-olive">a bigger game?</span>
               </h2>
             </div>
-            <Link
-              href="/register?role=TURF_OWNER"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "h-11 gap-1.5 rounded-xl bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary/90",
-              )}
-            >
-              Get started
-              <ArrowUpRight className="size-4" />
-            </Link>
+            <OwnersBottomCta />
           </Container>
         </section>
       </main>

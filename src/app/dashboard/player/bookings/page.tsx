@@ -2,10 +2,12 @@
 
 import {
   CalendarCheck,
+  CheckCircle2,
   Compass,
   CreditCard,
   Download,
   Loader2,
+  Pencil,
   Star,
   XCircle,
 } from "lucide-react";
@@ -16,6 +18,10 @@ import {
   BookingCard,
   BookingCardSkeleton,
 } from "@/components/booking/booking-card";
+import {
+  ReviewFormDialog,
+  type ReviewDialogTarget,
+} from "@/components/review/review-form-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -45,6 +51,9 @@ export default function PlayerBookingsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [page, setPage] = useState(1);
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<ReviewDialogTarget | null>(
+    null,
+  );
 
   const { data, isPending, isError, error, refetch, isFetching } =
     useMyBookings({
@@ -195,8 +204,9 @@ export default function PlayerBookingsPage() {
             const isPayingThis =
               payingId === booking.id && initiateMutation.isPending;
             const canDownloadInvoice = booking.paymentStatus === "PAID";
-            const canWriteReview =
-              booking.status === "COMPLETED" && !booking.hasReview;
+            const isCompleted = booking.status === "COMPLETED";
+            const canWriteReview = isCompleted && !booking.hasReview;
+            const isReviewed = isCompleted && booking.hasReview;
 
             return (
               <BookingCard
@@ -207,7 +217,7 @@ export default function PlayerBookingsPage() {
                   canCancel ||
                   canPayStatus ||
                   canDownloadInvoice ||
-                  canWriteReview ? (
+                  isCompleted ? (
                     <>
                       {canPayStatus ? (
                         isHoldExpired ? (
@@ -250,16 +260,53 @@ export default function PlayerBookingsPage() {
                       ) : null}
 
                       {canWriteReview ? (
-                        <Link
-                          href={`/turfs/${booking.turf.slug}#reviews`}
-                          className={cn(
-                            buttonVariants({ variant: "outline", size: "sm" }),
-                            "gap-1.5 border-primary/30 text-primary hover:bg-primary/10 hover:text-primary",
-                          )}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setReviewTarget({
+                              mode: "create",
+                              turfSlug: booking.turf.slug,
+                              turfName: booking.turf.name,
+                            })
+                          }
+                          className="gap-1.5 rounded-xl border-primary/30 bg-tint-lime/60 text-primary hover:bg-tint-lime"
                         >
                           <Star className="size-3.5" />
                           Write a review
-                        </Link>
+                        </Button>
+                      ) : isReviewed ? (
+                        <div className="inline-flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">
+                            <CheckCircle2 className="size-3.5" />
+                            Reviewed
+                            {booking.myReview
+                              ? ` · ${booking.myReview.rating}/5`
+                              : ""}
+                          </span>
+                          {booking.myReview ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                setReviewTarget({
+                                  mode: "edit",
+                                  turfSlug: booking.turf.slug,
+                                  turfName: booking.turf.name,
+                                  reviewId: booking.myReview!.id,
+                                  initialRating: booking.myReview!.rating,
+                                  initialComment: booking.myReview!.comment,
+                                })
+                              }
+                              className="gap-1 rounded-xl"
+                            >
+                              <Pencil className="size-3" />
+                              Edit review
+                            </Button>
+                          ) : null}
+                        </div>
                       ) : null}
 
                       {canCancel ? (
@@ -298,6 +345,13 @@ export default function PlayerBookingsPage() {
         confirmLabel="Cancel booking"
         isPending={cancelMutation.isPending}
         onConfirm={handleConfirmCancel}
+      />
+
+      <ReviewFormDialog
+        target={reviewTarget}
+        onOpenChange={(open) => {
+          if (!open) setReviewTarget(null);
+        }}
       />
     </div>
   );

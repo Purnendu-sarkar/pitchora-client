@@ -5,12 +5,18 @@ import {
   Loader2,
   MessageSquare,
   Pencil,
-  Star,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import {
+  MAX_REVIEW_COMMENT_LENGTH,
+  ReviewFormDialog,
+  StarDisplay,
+  StarPicker,
+  type ReviewDialogTarget,
+} from "@/components/review/review-form-dialog";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -19,14 +25,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,13 +34,10 @@ import {
   useDeleteReview,
   useReviewEligibility,
   useTurfReviews,
-  useUpdateReview,
 } from "@/hooks/use-reviews";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Review } from "@/types/review";
-
-const MAX_COMMENT_LENGTH = 500;
 
 function getInitials(name: string): string {
   return name
@@ -51,79 +46,6 @@ function getInitials(name: string): string {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
-}
-
-function StarDisplay({ rating, size = "sm" }: { rating: number; size?: "sm" | "md" }) {
-  const iconClass = size === "md" ? "size-4" : "size-3.5";
-  return (
-    <span
-      className="inline-flex items-center gap-0.5"
-      aria-label={`${rating} out of 5 stars`}
-    >
-      {[1, 2, 3, 4, 5].map((value) => (
-        <Star
-          key={value}
-          className={cn(
-            iconClass,
-            value <= rating
-              ? "fill-amber-400 text-amber-500"
-              : "text-muted-foreground/35",
-          )}
-        />
-      ))}
-    </span>
-  );
-}
-
-function StarPicker({
-  value,
-  onChange,
-  disabled,
-}: {
-  value: number;
-  onChange: (rating: number) => void;
-  disabled?: boolean;
-}) {
-  const [hovered, setHovered] = useState<number | null>(null);
-  const activeRating = hovered ?? value;
-
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Star rating"
-      className="inline-flex items-center gap-1"
-      onMouseLeave={() => setHovered(null)}
-    >
-      {[1, 2, 3, 4, 5].map((star) => {
-        const filled = star <= activeRating;
-        return (
-          <button
-            key={star}
-            type="button"
-            role="radio"
-            aria-checked={value === star}
-            aria-label={`Rate ${star} out of 5 stars`}
-            disabled={disabled}
-            onMouseEnter={() => setHovered(star)}
-            onClick={() => onChange(star)}
-            className="rounded-md p-1 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          >
-            <Star
-              className={cn(
-                "size-6 transition-colors",
-                filled
-                  ? "fill-amber-400 text-amber-500"
-                  : "text-muted-foreground/40",
-              )}
-            />
-          </button>
-        );
-      })}
-      <span className="ml-2 text-xs font-medium text-muted-foreground">
-        {value > 0 ? `${value} / 5` : "Select rating"}
-      </span>
-    </div>
-  );
 }
 
 function ReviewsSkeleton() {
@@ -140,7 +62,7 @@ function ReviewsSkeleton() {
 }
 
 export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const isPlayer = user?.role === "PLAYER";
 
   const [page, setPage] = useState(1);
@@ -156,7 +78,6 @@ export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
   const eligibilityQuery = useReviewEligibility(turfSlug, isPlayer);
 
   const createMutation = useCreateReview(turfSlug);
-  const updateMutation = useUpdateReview(turfSlug);
   const deleteMutation = useDeleteReview(turfSlug);
 
   // Create form state
@@ -164,9 +85,7 @@ export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
   const [comment, setComment] = useState("");
 
   // Edit dialog state
-  const [editTarget, setEditTarget] = useState<Review | null>(null);
-  const [editRating, setEditRating] = useState(5);
-  const [editComment, setEditComment] = useState("");
+  const [editTarget, setEditTarget] = useState<ReviewDialogTarget | null>(null);
 
   // Delete confirm state
   const [deleteTarget, setDeleteTarget] = useState<Review | null>(null);
@@ -201,36 +120,14 @@ export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
   };
 
   const openEditDialog = (review: Review) => {
-    setEditTarget(review);
-    setEditRating(review.rating);
-    setEditComment(review.comment ?? "");
-  };
-
-  const handleEditSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!editTarget) return;
-
-    const trimmed = editComment.trim();
-    updateMutation.mutate(
-      {
-        id: editTarget.id,
-        payload: {
-          rating: editRating,
-          comment: trimmed ? trimmed : null,
-        },
-      },
-      {
-        onSuccess: (res) => {
-          setEditTarget(null);
-          toast.success(res.message);
-        },
-        onError: (err) => {
-          toast.error(
-            err instanceof Error ? err.message : "Could not update review.",
-          );
-        },
-      },
-    );
+    setEditTarget({
+      mode: "edit",
+      turfSlug,
+      turfName: "this turf",
+      reviewId: review.id,
+      initialRating: review.rating,
+      initialComment: review.comment,
+    });
   };
 
   const handleDeleteConfirm = () => {
@@ -334,7 +231,9 @@ export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
           ) : null}
 
           {/* Eligibility / write / login block */}
-          {!user ? (
+          {authLoading ? (
+            <Skeleton className="h-16 rounded-xl" />
+          ) : !user ? (
             <Card className="border border-border bg-muted/30 shadow-none">
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-muted-foreground">
@@ -374,14 +273,14 @@ export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
                           Comment (optional)
                         </Label>
                         <span className="text-xs text-muted-foreground">
-                          {comment.length} / {MAX_COMMENT_LENGTH}
+                          {comment.length} / {MAX_REVIEW_COMMENT_LENGTH}
                         </span>
                       </div>
                       <Textarea
                         id="review-comment"
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
-                        maxLength={MAX_COMMENT_LENGTH}
+                        maxLength={MAX_REVIEW_COMMENT_LENGTH}
                         rows={3}
                         disabled={createMutation.isPending}
                         placeholder="Share turf quality, floodlights, changing room or staff experience..."
@@ -541,74 +440,12 @@ export function TurfReviewsSection({ turfSlug }: { turfSlug: string }) {
       )}
 
       {/* Edit Dialog */}
-      <Dialog
-        open={Boolean(editTarget)}
+      <ReviewFormDialog
+        target={editTarget}
         onOpenChange={(open) => {
-          if (!open && !updateMutation.isPending) {
-            setEditTarget(null);
-          }
+          if (!open) setEditTarget(null);
         }}
-      >
-        <DialogContent showCloseButton={!updateMutation.isPending}>
-          <form onSubmit={handleEditSubmit}>
-            <DialogHeader>
-              <DialogTitle>Edit Your Review</DialogTitle>
-              <DialogDescription>
-                Update your star rating or feedback for this turf.
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-4 py-4">
-              <div className="space-y-1.5">
-                <Label>Rating</Label>
-                <StarPicker
-                  value={editRating}
-                  onChange={setEditRating}
-                  disabled={updateMutation.isPending}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="edit-review-comment">Comment (optional)</Label>
-                  <span className="text-xs text-muted-foreground">
-                    {editComment.length} / {MAX_COMMENT_LENGTH}
-                  </span>
-                </div>
-                <Textarea
-                  id="edit-review-comment"
-                  value={editComment}
-                  onChange={(e) => setEditComment(e.target.value)}
-                  maxLength={MAX_COMMENT_LENGTH}
-                  rows={3}
-                  disabled={updateMutation.isPending}
-                />
-              </div>
-            </div>
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={updateMutation.isPending}
-                onClick={() => setEditTarget(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  "Save changes"
-                )}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      />
 
       {/* Delete Confirm */}
       <ConfirmDialog

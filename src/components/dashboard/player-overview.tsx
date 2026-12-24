@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Star,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
@@ -101,6 +102,34 @@ export function PlayerOverview() {
         </div>
       ) : null}
 
+      {stats && stats.awaitingReview > 0 ? (
+        <div className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-tint-lime/55 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Star className="mt-0.5 size-5 shrink-0 text-primary" />
+            <div>
+              <p className="text-sm font-semibold text-primary">
+                {stats.awaitingReview} completed{" "}
+                {stats.awaitingReview === 1 ? "venue is" : "venues are"}{" "}
+                awaiting your review
+              </p>
+              <p className="text-xs text-foreground/75">
+                Rate your pitch experience to help other Dhaka players choose.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/dashboard/player/bookings"
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "shrink-0 gap-1.5 rounded-xl bg-primary text-primary-foreground",
+            )}
+          >
+            Write a review
+            <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
+      ) : null}
+
       {isError ? (
         <ErrorState
           title="Could not load player dashboard"
@@ -145,7 +174,12 @@ export function PlayerOverview() {
                   label="Completed"
                   value={stats.completedBookings}
                   icon={CheckCircle2}
-                  subtext="Played sessions"
+                  subtext={
+                    stats.reviewsGivenCount > 0 &&
+                    stats.averageRatingGiven !== null
+                      ? `${stats.reviewsGivenCount} reviewed · avg ${stats.averageRatingGiven.toFixed(1)}★`
+                      : "Played sessions"
+                  }
                 />
                 <StatCard
                   tone="sage"

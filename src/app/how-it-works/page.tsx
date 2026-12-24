@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { HowItWorksCta } from "@/components/shared/auth-aware-cta";
 import { Container } from "@/components/shared/container";
 import { Eyebrow } from "@/components/shared/eyebrow";
 import { SiteFooter } from "@/components/shared/site-footer";
@@ -199,27 +200,7 @@ export default function HowItWorksPage() {
             <h2 className="font-serif text-3xl leading-snug font-semibold tracking-tight text-primary sm:text-4xl">
               “The best plan is the one that gets you playing.”
             </h2>
-            <div className="flex justify-center gap-3">
-              <Link
-                href="/turfs"
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "h-11 gap-1.5 rounded-xl bg-lime px-6 font-semibold text-lime-foreground hover:bg-lime/90",
-                )}
-              >
-                Find a venue
-                <ArrowUpRight className="size-4" />
-              </Link>
-              <Link
-                href="/register"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-11 rounded-xl border-border bg-card px-5 font-semibold",
-                )}
-              >
-                Create account
-              </Link>
-            </div>
+            <HowItWorksCta />
           </Container>
         </section>
       </main>

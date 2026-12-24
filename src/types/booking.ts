@@ -73,6 +73,11 @@ export interface Booking {
   createdAt: string;
   updatedAt: string;
   hasReview: boolean;
+  myReview?: {
+    id: string;
+    rating: number;
+    comment: string | null;
+  } | null;
   turf: BookingTurfSummary;
   player: BookingPlayerSummary;
 }

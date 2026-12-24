@@ -102,7 +102,12 @@ export function SiteHeader() {
                     </Link>
                   );
                 })}
-                {!user ? (
+                {isLoading ? (
+                  <div className="mt-4 space-y-2 border-t border-border pt-4">
+                    <Skeleton className="h-10 w-full rounded-xl" />
+                    <Skeleton className="h-10 w-full rounded-xl" />
+                  </div>
+                ) : !user ? (
                   <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
                     <Link
                       href="/login"
@@ -123,7 +128,34 @@ export function SiteHeader() {
                       <ArrowUpRight className="size-4" />
                     </Link>
                   </div>
-                ) : null}
+                ) : (
+                  <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+                    <Link
+                      href={roleHomePath(user.role)}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        buttonVariants(),
+                        "gap-1.5 rounded-xl",
+                      )}
+                    >
+                      <LayoutDashboard className="size-4" />
+                      Dashboard
+                    </Link>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={logoutMutation.isPending}
+                      onClick={() => {
+                        setMobileOpen(false);
+                        logoutMutation.mutate();
+                      }}
+                      className="gap-1.5 rounded-xl text-destructive hover:text-destructive"
+                    >
+                      <LogOut className="size-4" />
+                      {logoutMutation.isPending ? "Signing out..." : "Logout"}
+                    </Button>
+                  </div>
+                )}
               </nav>
             </SheetContent>
           </Sheet>

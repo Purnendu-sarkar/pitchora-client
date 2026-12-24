@@ -39,6 +39,9 @@ export interface PlayerDashboardStats {
   totalSpent: number;
   pendingApprovals: number;
   awaitingPayment: number;
+  awaitingReview: number;
+  reviewsGivenCount: number;
+  averageRatingGiven: number | null;
   recentBookings: Booking[];
   bookingsByStatus: StatusCountItem[];
   last7Days: DailyBookingPoint[];

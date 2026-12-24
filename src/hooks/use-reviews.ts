@@ -58,6 +58,9 @@ export function useCreateReview(slug: string) {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.wishlist.lists(),
       });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.dashboard.player(),
+      });
     },
   });
 }
@@ -82,7 +85,13 @@ export function useUpdateReview(slug: string) {
       });
       void queryClient.invalidateQueries({ queryKey: queryKeys.turfs.lists() });
       void queryClient.invalidateQueries({
+        queryKey: queryKeys.bookings.mineLists(),
+      });
+      void queryClient.invalidateQueries({
         queryKey: queryKeys.wishlist.lists(),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.dashboard.player(),
       });
     },
   });
@@ -106,6 +115,9 @@ export function useDeleteReview(slug: string) {
       });
       void queryClient.invalidateQueries({
         queryKey: queryKeys.wishlist.lists(),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.dashboard.player(),
       });
     },
   });
