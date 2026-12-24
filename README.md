@@ -58,7 +58,7 @@ Pitchora solves this with a role-separated platform that provides:
 - SSLCommerz hosted checkout (sandbox) where price always comes from the server's `totalPrice` snapshot.
 - Server-side verification via SSLCommerz Validation API (`val_id`, `tran_id`, amount, `BDT`) shared idempotently between the browser callback and IPN handler.
 - On-demand PDF invoice download (`pdfkit`) for `PAID` bookings (`GET /api/v1/bookings/:id/invoice`).
-- Optional Nodemailer SMTP confirmation emails to player and turf owner (safely skipped with a server log when SMTP env vars are omitted).
+- Branded transactional emails via Brevo HTTPS API primary (`BREVO_API_KEY`, needed because Render blocks outbound SMTP), Nodemailer SMTP fallback for local development, and safe log-and-skip when neither is configured—sending welcome emails on registration, confirmation emails on any admin role change (`PLAYER` / `TURF_OWNER` / `ADMIN`), and booking payment confirmations.
 
 ### Dashboards, Charts & Admin Tables
 - Dedicated overview dashboards for `PLAYER`, `TURF_OWNER`, and `ADMIN` backed by parallel PostgreSQL aggregates and zero-filled 7-day Dhaka Recharts charts.
@@ -79,7 +79,7 @@ Pitchora solves this with a role-separated platform that provides:
 | Data/UI   | TanStack Query v5, React Hook Form + Zod v4, Recharts, Lucide React, Sonner |
 | Backend   | Node.js 20+, Express 5, TypeScript, Zod, JWT (`httpOnly` cookie), Helmet, CORS, Rate Limit |
 | Database  | PostgreSQL (Neon), Prisma 7 (`@prisma/adapter-pg` + `pg`) |
-| Services  | SSLCommerz Sandbox Gateway, Cloudinary, Google OAuth 2.0, PDFKit, Nodemailer |
+| Services  | SSLCommerz Sandbox Gateway, Cloudinary, Google OAuth 2.0, PDFKit, Brevo API / Nodemailer |
 | Hosting   | Vercel (`pitchora-client`), Render (`pitchora-server`), Neon PostgreSQL |
 
 ---
@@ -203,4 +203,4 @@ pitchora-client/
 - **SSLCommerz Sandbox Mode:** Online payments run in sandbox test mode (`sandbox.sslcommerz.com`); real bKash/card charges are not processed.
 - **Notification Refresh via Polling:** Notifications update via 30-second TanStack Query polling and mutation invalidations rather than persistent WebSockets.
 - **Turf Images:** Seeded turfs render clean SVG placeholders by default; real images can be uploaded anytime from the Turf Owner dashboard when Cloudinary credentials are active.
-- **Optional SMTP Emails:** Payment confirmation emails send when `SMTP_*` and `MAIL_FROM` are configured and log/skip cleanly otherwise.
+- **Transactional Emails:** Uses Brevo HTTPS API (`BREVO_API_KEY`) as primary transport (since Render blocks outbound SMTP) with Nodemailer SMTP fallback for local dev, and safely logs/skips when neither is configured.
